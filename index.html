@@ -1,0 +1,3564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade Setup Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #f4f5f3;
+  --bg-secondary: #eaede7;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8faf6;
+  --border: #d4dbd0;
+  --border-light: #e5e9e2;
+  --text-primary: #2c3228;
+  --text-secondary: #5a6356;
+  --text-muted: #8a9485;
+  --accent: #6b8f71;
+  --accent-light: #8fb396;
+  --accent-subtle: #e8f0ea;
+  --accent-dark: #4a6b50;
+  --green-profit: #4a8c5c;
+  --red-loss: #b85450;
+  --green-bg: #e8f5eb;
+  --red-bg: #fce8e8;
+  --neutral-tag: #7a8a95;
+  --neutral-bg: #e8edf0;
+  --shadow-sm: 0 1px 3px rgba(44,50,40,0.06);
+  --shadow-md: 0 4px 12px rgba(44,50,40,0.08);
+  --shadow-lg: 0 8px 30px rgba(44,50,40,0.1);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
+  padding: 20px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-mark {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.header h1 span {
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-left: 8px;
+  font-size: 14px;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-secondary);
+  padding: 4px;
+  border-radius: var(--radius);
+}
+
+.nav-tab {
+  padding: 8px 20px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-tab.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-tab:hover:not(.active) { color: var(--text-primary); }
+
+.main-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 40px;
+}
+
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-family: 'Space Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stat-value.positive { color: var(--green-profit); }
+.stat-value.negative { color: var(--red-loss); }
+
+.equity-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.section-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.equity-canvas-container {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.equity-canvas-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.equity-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 260px;
+  color: var(--text-muted);
+  font-size: 14px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.phase-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 14px;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.phase-label.bullish { background: var(--green-bg); color: var(--green-profit); }
+.phase-label.bearish { background: var(--red-bg); color: var(--red-loss); }
+.phase-label.neutral { background: var(--neutral-bg); color: var(--neutral-tag); }
+
+.setup-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 14px;
+}
+
+.setup-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+}
+
+.setup-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--accent-light);
+}
+
+.setup-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.setup-id {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+  background: var(--accent-subtle);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.setup-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.setup-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+
+.setup-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+}
+
+.meta-label { color: var(--text-muted); font-weight: 500; }
+
+.meta-value {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.meta-value.wr { color: var(--accent-dark); }
+.meta-value.rr { color: var(--text-primary); }
+
+.confluences {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-light);
+}
+
+.conf-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.conf-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conf-tag {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.conf-tag.boost { background: var(--accent-subtle); color: var(--accent-dark); }
+.conf-tag.warning { background: var(--red-bg); color: var(--red-loss); }
+
+.stop-rule {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.stop-rule strong { color: var(--text-secondary); font-style: normal; }
+
+.trade-log-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.trade-log-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.toolbar-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.add-trade-btn {
+  padding: 8px 18px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.add-trade-btn:hover { background: var(--accent-dark); }
+
+.export-btn {
+  padding: 8px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.export-btn:hover {
+  background: var(--bg-card);
+  border-color: var(--accent-light);
+}
+
+.trade-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.trade-table thead { background: var(--bg-secondary); }
+
+.trade-table th {
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.trade-table td {
+  padding: 12px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+}
+
+.trade-table tr:hover { background: var(--bg-card-hover); }
+.trade-table tr.trade-row { cursor: pointer; }
+
+/* LOG FILTERS */
+.log-filters {
+  display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end;
+  padding: 14px 16px; margin-bottom: 16px;
+  background: var(--bg-primary); border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+}
+.log-filter-group { display: flex; flex-direction: column; gap: 4px; }
+.log-filter-group label {
+  font-size: 10px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.log-filter-group select, .log-filter-group input {
+  padding: 6px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 12px;
+  background: var(--bg-card); color: var(--text-primary);
+}
+.log-filter-count {
+  margin-left: auto; align-self: flex-end;
+  font-size: 12px; color: var(--text-secondary); font-family: 'Space Mono', monospace;
+}
+
+/* EXECUTION GRADE BADGES */
+.grade-badge {
+  display: inline-block; min-width: 22px; text-align: center;
+  padding: 2px 7px; border-radius: var(--radius-sm);
+  font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700;
+}
+.grade-A { background: var(--green-bg, #e6f4ea); color: var(--green-profit); }
+.grade-B { background: #fdf6e3; color: #8a6d1f; }
+.grade-C { background: var(--red-bg, #fdecea); color: var(--red-loss); }
+
+/* JOURNAL DAY TRADES */
+.jdt-card {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 10px 14px; margin-bottom: 8px; cursor: pointer;
+  background: var(--bg-primary); border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm); font-size: 12px; transition: border-color .15s;
+}
+.jdt-card:hover { border-color: var(--accent-light); }
+.jdt-card.ghost { cursor: default; opacity: .85; border-style: dashed; }
+
+/* R HISTOGRAM */
+.rh-wrap { display: flex; align-items: flex-end; gap: 4px; height: 170px; padding-top: 18px; }
+.rh-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.rh-bar { width: 100%; border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+.rh-n { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text-secondary); margin-bottom: 3px; }
+.rh-lbl { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--text-muted); margin-top: 5px; white-space: nowrap; }
+
+.trade-table .pnl-positive { color: var(--green-profit); font-weight: 600; font-family: 'Space Mono', monospace; }
+.trade-table .pnl-negative { color: var(--red-loss); font-weight: 600; font-family: 'Space Mono', monospace; }
+
+.direction-long {
+  background: var(--green-bg); color: var(--green-profit);
+  padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+
+.direction-short {
+  background: var(--red-bg); color: var(--red-loss);
+  padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+
+.outcome-w {
+  background: var(--green-bg); color: var(--green-profit);
+  padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+
+.outcome-l {
+  background: var(--red-bg); color: var(--red-loss);
+  padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+
+.outcome-be {
+  background: var(--neutral-bg); color: var(--neutral-tag);
+  padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+
+.instrument-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 4px; background: var(--bg-secondary);
+}
+
+.comment-cell { max-width: 200px; }
+
+.comment-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  resize: vertical;
+  min-height: 32px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.comment-input:focus { outline: none; border-color: var(--accent); }
+
+.empty-log {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.delete-btn {
+  background: none; border: none; color: var(--text-muted);
+  cursor: pointer; font-size: 16px; padding: 4px; border-radius: 4px; transition: all 0.15s;
+}
+
+.delete-btn:hover { color: var(--red-loss); background: var(--red-bg); }
+
+/* MODALS */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(44,50,40,0.4); backdrop-filter: blur(4px);
+  z-index: 200; align-items: center; justify-content: center;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); width: 560px; max-height: 90vh;
+  overflow-y: auto; padding: 32px;
+}
+
+.modal h2 { font-size: 18px; font-weight: 600; margin-bottom: 24px; }
+
+.form-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 14px; margin-bottom: 14px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+
+.form-group label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+
+.form-group input, .form-group select, .form-group textarea {
+  padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif;
+  font-size: 13px; background: var(--bg-primary); color: var(--text-primary);
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--accent);
+}
+
+.form-group textarea { resize: vertical; min-height: 60px; }
+
+.modal-actions {
+  display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px;
+}
+
+.btn-cancel {
+  padding: 9px 20px; border: 1px solid var(--border);
+  background: var(--bg-card); border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  font-weight: 500; cursor: pointer; color: var(--text-secondary);
+}
+
+.btn-save {
+  padding: 9px 24px; background: var(--accent); color: white;
+  border: none; border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  font-weight: 600; cursor: pointer; transition: background 0.2s;
+}
+
+.btn-save:hover { background: var(--accent-dark); }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.filter-bar {
+  display: flex; gap: 10px; margin-bottom: 20px;
+  flex-wrap: wrap; align-items: center;
+}
+
+.filter-btn {
+  padding: 6px 16px; border: 1px solid var(--border);
+  background: var(--bg-card); border-radius: 20px;
+  font-family: 'DM Sans', sans-serif; font-size: 12px;
+  font-weight: 500; cursor: pointer; color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+.filter-btn:hover:not(.active) { border-color: var(--accent-light); color: var(--text-primary); }
+
+/* EXPORT MODAL */
+.export-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.export-option {
+  border: 2px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.export-option:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+}
+
+.export-option-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.export-option-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.export-option-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* BACKUP BAR */
+.backup-bar {
+  background: var(--accent-subtle);
+  border: 1px solid var(--accent-light);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.backup-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--accent-dark);
+}
+
+.backup-info strong { font-weight: 600; }
+
+.backup-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.phase-group { margin-bottom: 24px; }
+
+/* IMAGE UPLOAD */
+.img-upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  min-height: 100px;
+}
+
+.img-upload-zone:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+}
+
+.img-upload-zone.has-images {
+  border-style: solid;
+  border-color: var(--accent-light);
+  padding: 12px;
+}
+
+.img-upload-hint {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.img-upload-hint span {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.img-preview-grid {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.img-preview-item {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+}
+
+.img-preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.img-preview-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.img-preview-remove:hover {
+  background: var(--red-loss);
+}
+
+/* TRADE LOG THUMBNAILS */
+.trade-images {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.trade-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--border-light);
+  transition: border-color 0.15s;
+}
+
+.trade-thumb:hover {
+  border-color: var(--accent);
+}
+
+.trade-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* LIGHTBOX */
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 400;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lightbox.show {
+  display: flex;
+}
+
+.lightbox img {
+  max-width: 90vw;
+  max-height: 80vh;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+}
+
+.lightbox-nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.lightbox-btn {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: white;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.lightbox-btn:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.lightbox-counter {
+  color: rgba(255,255,255,0.6);
+  font-size: 13px;
+  font-family: 'Space Mono', monospace;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--text-primary);
+  color: white;
+  padding: 14px 24px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  z-index: 300;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* JOURNAL */
+.journal-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.journal-sidebar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 92px;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.cal-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cal-nav-btn {
+  width: 30px; height: 30px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.cal-nav-btn:hover { border-color: var(--accent-light); color: var(--text-primary); }
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.cal-weekdays span {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-day {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-family: 'Space Mono', monospace;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+  position: relative;
+  transition: all 0.12s;
+  border: 1px solid transparent;
+}
+.cal-day.empty { cursor: default; }
+.cal-day:not(.empty):hover { background: var(--bg-secondary); }
+.cal-day.has-note { font-weight: 700; color: var(--accent-dark); }
+.cal-day.has-note::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cal-day.today { border-color: var(--accent-light); }
+.cal-day.selected { background: var(--accent); color: #fff; }
+.cal-day.selected.has-note::after { background: #fff; }
+
+.cal-legend {
+  display: flex;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.cal-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+.cal-legend .dot-note { background: var(--accent); }
+.cal-legend .dot-today { background: transparent; border: 1.5px solid var(--accent-light); }
+
+.journal-main {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+.journal-main-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.journal-save-state {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-style: italic;
+  min-height: 16px;
+  white-space: nowrap;
+}
+
+.journal-editor {
+  min-height: 380px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  outline: none;
+  overflow-y: auto;
+  transition: border-color 0.2s;
+}
+.journal-editor:focus { border-color: var(--accent); }
+.journal-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.journal-editor img {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+  margin: 10px 0;
+  display: block;
+}
+
+.journal-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+  .stats-bar { grid-template-columns: repeat(4, 1fr); }
+  .setup-cards { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .header { padding: 16px 20px; flex-direction: column; gap: 12px; }
+  .main-container { padding: 20px; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .form-row { grid-template-columns: 1fr; }
+  .modal { width: 95%; padding: 24px; margin: 20px; }
+  .export-options { grid-template-columns: 1fr; }
+  .journal-layout { grid-template-columns: 1fr; }
+  .journal-sidebar { position: static; }
+}
+.facet-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 6px 8px 0;border:1px solid var(--border);background:var(--bg-card);border-radius:999px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:all .15s;}
+.facet-chip:hover{border-color:var(--accent-light);color:var(--text-primary);}
+.facet-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:var(--shadow-sm);}
+.facet-chip.empty{opacity:.4;}
+.facet-count{font-family:'Space Mono',monospace;font-size:10.5px;font-weight:700;background:var(--bg-secondary);color:var(--text-muted);padding:1px 6px;border-radius:999px;}
+.facet-chip.active .facet-count{background:rgba(255,255,255,.25);color:#fff;}
+.facet-group{margin-bottom:16px;}
+.facet-group-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.ex-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;margin:0 6px 6px 0;background:var(--accent-subtle);border:1px solid var(--accent-light);border-radius:999px;font-size:12px;color:var(--accent-dark);font-weight:500;}
+.ex-pill button{border:none;background:none;cursor:pointer;color:var(--accent-dark);font-weight:700;font-size:14px;line-height:1;padding:0;}
+.form-section-label{font-size:11px;font-weight:700;color:var(--accent-dark);text-transform:uppercase;letter-spacing:.6px;margin:8px 0 2px;}
+.optional-block{margin:6px 0 2px;border:1px solid var(--border-light);border-radius:var(--radius-sm);padding:4px 12px;background:var(--bg-secondary);}
+.optional-block summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text-secondary);padding:6px 0;}
+.optional-block[open] summary{margin-bottom:4px;}
+.gate-block{border:1px solid var(--border);background:var(--bg-secondary);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:18px;}
+.gate-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.gate-head-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--text-muted);font-weight:700;}
+.gate-regime{display:inline-flex;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:2px;}
+.gate-regime button{font:inherit;font-size:12px;font-weight:600;color:var(--text-muted);background:none;border:0;padding:5px 11px;border-radius:5px;cursor:pointer;}
+.gate-regime button.on{background:var(--accent-subtle);color:var(--accent-dark);}
+.gate-opt{display:flex;gap:9px;align-items:flex-start;padding:6px 3px;cursor:pointer;}
+.gate-opt input{width:16px;height:16px;flex:0 0 16px;margin-top:2px;accent-color:var(--accent);cursor:pointer;}
+.gate-opt .gl{font-size:13px;color:var(--text-primary);line-height:1.35;}
+.gate-opt .gl small{display:block;color:var(--text-muted);font-size:11px;margin-top:1px;font-weight:400;}
+.gate-sflag{display:flex;gap:9px;align-items:center;padding:9px 3px 3px;cursor:pointer;border-top:1px dashed var(--border-light);margin-top:6px;}
+.gate-sflag input{width:16px;height:16px;flex:0 0 16px;accent-color:var(--accent-dark);cursor:pointer;}
+.gate-sflag span{font-size:12.5px;color:var(--text-secondary);}
+.gate-status{margin-top:10px;padding:8px 11px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:500;line-height:1.45;}
+.gate-status.ok{background:var(--green-bg);color:var(--green-profit);}
+.gate-status.bad{background:var(--red-bg);color:var(--red-loss);}
+.gate-status a{color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo-mark">TS</div>
+    <h1>Trade Setup Tracker <span>ES / NQ</span></h1>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="switchPage('dashboard', this)">Dashboard</button>
+    <button class="nav-tab" onclick="switchPage('setups', this)">All Setups</button>
+    <button class="nav-tab" onclick="switchPage('tradelog', this)">Trade Log</button>
+    <button class="nav-tab" onclick="switchPage('analytics', this)">Analytics</button>
+    <button class="nav-tab" onclick="switchPage('explorer', this)">Explorer</button>
+    <button class="nav-tab" onclick="switchPage('journal', this)">Journal</button>
+  </nav>
+</div>
+
+<div class="main-container">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+
+  <!-- BACKUP BAR -->
+  <div class="backup-bar">
+    <div class="backup-info">
+      <span>💾</span>
+      <span><strong>Data lives in this browser.</strong> Export a backup regularly so you never lose trades.</span>
+    </div>
+    <div class="backup-actions">
+      <button class="export-btn" onclick="quickBackup()">⬇ Download Backup</button>
+      <label class="export-btn" style="cursor:pointer;">⬆ Restore Backup<input type="file" accept=".json" onchange="restoreBackup(event)" style="display:none;"></label>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-value" id="stat-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Win Rate (excl. BE)</div><div class="stat-value" id="stat-wr">—</div></div>
+    <div class="stat-card"><div class="stat-label">W / L / BE</div><div class="stat-value" id="stat-wlb" style="font-size:16px;">—</div></div>
+    <div class="stat-card"><div class="stat-label">Net P&L (ES-eq)</div><div class="stat-value" id="stat-pnl">0</div></div>
+    <div class="stat-card"><div class="stat-label">Avg RR (excl. BE)</div><div class="stat-value" id="stat-rr">—</div></div>
+    <div class="stat-card"><div class="stat-label">ES / NQ</div><div class="stat-value" id="stat-instruments" style="font-size:16px;">0 / 0</div></div>
+    <div class="stat-card"><div class="stat-label">Best Trade (ES-eq)</div><div class="stat-value positive" id="stat-best">—</div></div>
+    <div class="stat-card"><div class="stat-label">Worst Trade (ES-eq)</div><div class="stat-value negative" id="stat-worst">—</div></div>
+  </div>
+
+  <div class="equity-section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Equity Curve</div>
+        <div class="section-subtitle">Cumulative P&L — ES-equivalent points (NQ ÷ 5)</div>
+      </div>
+    </div>
+    <div class="equity-canvas-container" id="equity-container">
+      <div class="equity-empty" id="equity-empty">Log trades to see your equity curve</div>
+      <canvas id="equity-canvas" style="display:none;"></canvas>
+    </div>
+  </div>
+
+  <div class="equity-section">
+    <div class="section-header">
+      <div class="section-title">Quick Setup Reference</div>
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(4,1fr); gap: 16px;">
+      <div>
+        <div class="phase-label bullish">Bullish</div>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.7;">
+          <div>• Positive 0DTE call cross</div>
+          <div>• Negative 0DTE put cross</div>
+          <div>• 0DTE 50SMA bounce (calls crossed)</div>
+          <div>• 0DTE 50SMA bounce + Fib level</div>
+          <div>• Weekly 50SMA bounce + Fib level</div>
+          <div>• Fib level bounce (standalone)</div>
+          <div style="color:var(--text-muted);font-style:italic;">• Open / discretionary (logic)</div>
+        </div>
+      </div>
+      <div>
+        <div class="phase-label bearish">Bearish</div>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.7;">
+          <div>• Positive 0DTE put cross</div>
+          <div>• Negative 0DTE call cross</div>
+          <div>• 0DTE 50SMA bounce (puts crossed)</div>
+          <div>• 0DTE 50SMA bounce + Fib level</div>
+          <div>• Weekly 50SMA bounce + Fib level</div>
+          <div>• Fib level bounce (standalone)</div>
+          <div style="color:var(--text-muted);font-style:italic;">• Open / discretionary (logic)</div>
+        </div>
+      </div>
+      <div>
+        <div class="phase-label neutral">Neutral</div>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.7;">
+          <div>• Short Fib at top of range</div>
+          <div>• Long Fib at bottom of range</div>
+          <div>• Fib + 50SMA double S/R</div>
+          <div style="color:var(--text-muted);font-style:italic;">• Open / discretionary (logic)</div>
+        </div>
+      </div>
+      <div>
+        <div class="phase-label" style="background:var(--bg-secondary);color:var(--text-secondary);">Misc</div>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.7;">
+          <div>• 2+ Fib extension fade</div>
+          <div>• Overbought 0DTE fade</div>
+          <div>• 0DTE cross into Fib (67% break)</div>
+          <div>• Weekly 50SMA bounce (no Fib)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ALL SETUPS -->
+<div class="page" id="page-setups">
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterSetups('all', this)">All Setups</button>
+    <button class="filter-btn" onclick="filterSetups('bullish', this)">Bullish</button>
+    <button class="filter-btn" onclick="filterSetups('bearish', this)">Bearish</button>
+    <button class="filter-btn" onclick="filterSetups('neutral', this)">Neutral</button>
+    <button class="filter-btn" onclick="filterSetups('misc', this)">Miscellaneous</button>
+  </div>
+  <div id="setups-container"></div>
+</div>
+
+<!-- TRADE LOG -->
+<div class="page" id="page-tradelog">
+  <div class="trade-log-section">
+    <div class="trade-log-header">
+      <div class="section-title">Trade Log</div>
+      <div class="toolbar-group">
+        <button class="export-btn" onclick="openExportModal()">⬇ Export Trades</button>
+        <button class="add-trade-btn" onclick="openModal()">+ Log Trade</button>
+      </div>
+    </div>
+    <div class="log-filters" id="log-filters">
+      <div class="log-filter-group"><label>Setup</label><select id="flt-setup" onchange="applyLogFilters()"><option value="all">All</option></select></div>
+      <div class="log-filter-group"><label>Regime</label><select id="flt-regime" onchange="applyLogFilters()"><option value="all">All</option><option>Trend</option><option>Chop</option><option>Unclear</option></select></div>
+      <div class="log-filter-group"><label>Outcome</label><select id="flt-outcome" onchange="applyLogFilters()"><option value="all">All</option><option value="W">Win</option><option value="L">Loss</option><option value="BE">BE</option></select></div>
+      <div class="log-filter-group"><label>Grade</label><select id="flt-grade" onchange="applyLogFilters()"><option value="all">All</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="none">Ungraded</option></select></div>
+      <div class="log-filter-group"><label>From</label><input type="date" id="flt-from" onchange="applyLogFilters()"></div>
+      <div class="log-filter-group"><label>To</label><input type="date" id="flt-to" onchange="applyLogFilters()"></div>
+      <button class="export-btn" style="align-self:flex-end;" onclick="resetLogFilters()">Reset</button>
+      <div class="log-filter-count" id="flt-count"></div>
+    </div>
+    <table class="trade-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Instrument</th>
+          <th>Setup</th>
+          <th>Direction</th>
+          <th>Entry</th>
+          <th>Exit</th>
+          <th>P&L (pts)</th>
+          <th>RR</th>
+          <th>Outcome</th>
+          <th>Grade</th>
+          <th>Comment</th>
+          <th>Charts</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="trade-log-body">
+        <tr><td colspan="13" class="empty-log">No trades logged yet. Click "+ Log Trade" to start tracking.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- GHOST LOG -->
+  <div class="trade-log-section" style="margin-top:28px;">
+    <div class="trade-log-header">
+      <div>
+        <div class="section-title">Skipped Setups — Ghost Log</div>
+        <div class="section-subtitle">Valid triggers you didn't take. Logging them prices the hesitation in R.</div>
+      </div>
+      <div class="toolbar-group">
+        <button class="add-trade-btn" onclick="openGhostModal()">+ Log Skipped</button>
+      </div>
+    </div>
+    <div id="ghost-summary" style="margin-bottom:12px;"></div>
+    <table class="trade-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Instrument</th>
+          <th>Setup</th>
+          <th>Direction</th>
+          <th>Regime</th>
+          <th>Would-have R</th>
+          <th>Why skipped</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="ghost-log-body">
+        <tr><td colspan="8" class="empty-log">No skipped setups logged. Every valid trigger you pass on belongs here.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="page" id="page-analytics">
+  <div id="analytics-container"></div>
+</div>
+
+<div class="page" id="page-explorer">
+  <div id="explorer-container"></div>
+</div>
+
+<!-- JOURNAL -->
+<div class="page" id="page-journal">
+  <div class="journal-layout">
+    <!-- Calendar sidebar -->
+    <aside class="journal-sidebar">
+      <div class="cal-header">
+        <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-title" id="cal-title">—</div>
+        <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <button class="export-btn" style="width:100%;margin-top:14px;" onclick="goToToday()">Jump to Today</button>
+      <div class="cal-legend">
+        <span><i class="dot-note"></i> has notes</span>
+        <span><i class="dot-today"></i> today</span>
+      </div>
+    </aside>
+
+    <!-- Notebook editor -->
+    <section class="journal-main">
+      <div class="journal-main-header">
+        <div>
+          <div class="section-title" id="journal-day-title">Today</div>
+          <div class="section-subtitle">Type your thoughts and paste charts (Ctrl+V) right into the page</div>
+        </div>
+        <div class="journal-save-state" id="journal-save-state"></div>
+      </div>
+      <div class="journal-editor" id="journal-editor" contenteditable="true"
+           data-placeholder="What's your read on the market today? Plan, bias, key levels, how you felt, what you'd do differently… paste chart screenshots anywhere."></div>
+      <div class="journal-toolbar">
+        <button class="export-btn" onclick="document.getElementById('journal-img-input').click()">📷 Insert image from file</button>
+        <input type="file" id="journal-img-input" accept="image/*" multiple style="display:none;" onchange="handleJournalFileInsert(event)">
+        <button class="export-btn" onclick="clearJournalDay()">Clear this day</button>
+      </div>
+      <div id="journal-day-trades"></div>
+    </section>
+  </div>
+</div>
+
+</div>
+
+<!-- ADD TRADE MODAL -->
+<div class="modal-overlay" id="trade-modal">
+  <div class="modal">
+    <h2 id="trade-modal-title">Log New Trade</h2>
+
+    <!-- ENTRY GATES -->
+    <div class="gate-block" id="gate-block">
+      <div class="gate-head">
+        <span class="gate-head-label">Entry gates — clear all before logging</span>
+        <div class="gate-regime" id="gate-regime">
+          <button type="button" data-htf="1" class="on">HTF trend present</button>
+          <button type="button" data-htf="0">No HTF trend</button>
+        </div>
+      </div>
+      <div id="gate-list"></div>
+      <label class="gate-sflag">
+        <input type="checkbox" id="gate-sflag">
+        <span>S-tier — HTF structure directly matches 0DTE (optional stamp)</span>
+      </label>
+      <div class="gate-status" id="gate-status"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date" id="f-date" /></div>
+      <div class="form-group"><label>Instrument</label>
+        <select id="f-instrument"><option value="ES">ES</option><option value="NQ">NQ</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Setup</label><select id="f-setup"></select></div>
+      <div class="form-group"><label>Direction</label>
+        <select id="f-direction"><option value="Long">Long</option><option value="Short">Short</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Entry Price</label><input type="number" step="0.01" id="f-entry" placeholder="e.g. 5420.50" /></div>
+      <div class="form-group"><label>Exit Price</label><input type="number" step="0.01" id="f-exit" placeholder="e.g. 5445.00" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Stop Distance (pts)</label><input type="number" step="0.01" id="f-stop" placeholder="e.g. 11" /></div>
+      <div class="form-group"><label>Market Phase</label>
+        <select id="f-phase"><option value="Bullish">Bullish</option><option value="Bearish">Bearish</option><option value="Neutral">Neutral</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Outcome</label>
+        <select id="f-outcome"><option value="auto">Auto (from P&L)</option><option value="BE">Breakeven</option></select>
+      </div>
+      <div class="form-group"><label>Regime</label>
+        <select id="f-regime"><option value="Trend">Trend</option><option value="Chop">Chop</option><option value="Unclear">Unclear</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full"><label>Execution Grade — how well did you follow the plan?</label>
+        <select id="f-grade">
+          <option value="">Ungraded</option>
+          <option value="A">A — Followed the trigger exactly, no hesitation</option>
+          <option value="B">B — Minor deviation (late entry, early exit, size off)</option>
+          <option value="C">C — Hesitated, chased, or improvised off-plan</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-section-label">Signal context</div>
+    <div class="form-row">
+      <div class="form-group"><label>Session</label>
+        <select id="f-session">
+          <option value="">—</option>
+          <option>NY Open</option><option>Silver Bullet AM</option><option>Late AM</option>
+          <option>Lunch</option><option>NY PM</option><option>Silver Bullet PM</option><option>Power Hour</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Leader — cleaner cross</label>
+        <select id="f-leader"><option value="">—</option><option>SPY</option><option>QQQ</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Pair confirmation — laggard state</label>
+        <select id="f-pairstate">
+          <option value="">—</option>
+          <option value="Confirmed">Confirmed — laggard also crossed (10&gt;50)</option>
+          <option value="Above50">Above 50 — laggard above its 50, not yet crossed</option>
+          <option value="Below50">Below 50 — laggard under its 50 (your wait line)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Planned target (pts)</label>
+        <input type="number" step="0.01" id="f-plannedtarget" placeholder="target you committed to at entry" />
+      </div>
+    </div>
+    <div class="form-section-label">Decision &amp; exit</div>
+    <div class="form-row">
+      <div class="form-group"><label>Conviction at entry</label>
+        <select id="f-conviction"><option value="">—</option><option value="A+">A+ — textbook</option><option value="B">B — decent</option><option value="C">C — marginal</option></select>
+      </div>
+      <div class="form-group"><label>Entry vs trigger</label>
+        <select id="f-entrytiming"><option value="">—</option><option value="On-trigger">On-trigger</option><option value="Late">Late (after extra confirmation)</option><option value="Anticipated">Anticipated (front-ran)</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full"><label>Exit reason — why you actually closed</label>
+        <select id="f-exitreason">
+          <option value="">—</option>
+          <option value="Target hit">Target hit</option>
+          <option value="Trailed out">Trailed out (SMA / structure)</option>
+          <option value="Stopped">Stopped</option>
+          <option value="Time/EOD">Time / EOD</option>
+          <option value="Early profit">Manual — took profit early</option>
+          <option value="Fear/bail">Manual — fear / bailed</option>
+          <option value="Better signal">Manual — better signal elsewhere</option>
+        </select>
+      </div>
+    </div>
+    <details class="optional-block">
+      <summary>Deep-dive fields (optional)</summary>
+      <div class="form-row">
+        <div class="form-group"><label>Planned entry (pts) — slippage proxy</label><input type="number" step="0.01" id="f-plannedentry" placeholder="price you intended" /></div>
+        <div class="form-group"><label>Premium at cross</label><input type="number" step="0.01" id="f-premium" placeholder="option premium at the cross" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Mistake tag</label>
+          <select id="f-mistake"><option value="">None</option><option>Moved stop</option><option>Cut winner early</option><option>Let loser run</option><option>Oversize</option><option>Revenge</option><option>FOMO chase</option><option>Ignored regime</option></select>
+        </div>
+        <div class="form-group"><label>State</label>
+          <select id="f-state"><option value="">—</option><option>Calm</option><option>Hesitant</option><option>FOMO</option><option>Frustrated</option><option>Bored</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full"><label>Would you repeat it? (knowing only what you knew at entry)</label>
+          <select id="f-wouldrepeat"><option value="">—</option><option>Yes</option><option>No</option></select>
+        </div>
+      </div>
+    </details>
+    <div class="form-row">
+      <div class="form-group"><label>Max Favorable — MFE (pts)</label><input type="number" step="0.01" id="f-mfe" placeholder="furthest it ran in favor" /></div>
+      <div class="form-group"><label>Max Adverse — MAE (pts)</label><input type="number" step="0.01" id="f-mae" placeholder="worst heat before it worked" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full"><label>Comment</label><textarea id="f-comment" placeholder="Notes about this trade..."></textarea></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full">
+        <label>Chart Screenshots (up to 4)</label>
+        <div class="img-upload-zone" id="f-img-zone" onclick="document.getElementById('f-img-input').click()">
+          <div class="img-upload-hint" id="f-img-hint"><span>📷</span>Click, drag, or paste (Ctrl+V) chart images</div>
+          <div class="img-preview-grid" id="f-img-previews"></div>
+        </div>
+        <input type="file" id="f-img-input" accept="image/*" multiple style="display:none;" onchange="handleImageSelect(event)">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" id="trade-modal-save" onclick="saveTrade()">Save Trade</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <h2>Export Trades</h2>
+    <div class="export-options">
+      <div class="export-option" onclick="exportCSV()">
+        <div class="export-option-icon">📊</div>
+        <div class="export-option-title">CSV Spreadsheet</div>
+        <div class="export-option-desc">Open in Excel, Google Sheets, or any spreadsheet app</div>
+      </div>
+      <div class="export-option" onclick="exportJSON()">
+        <div class="export-option-icon">💾</div>
+        <div class="export-option-title">JSON Backup</div>
+        <div class="export-option-desc">Full backup file — use to restore all your data later</div>
+      </div>
+      <div class="export-option" onclick="exportNotion()">
+        <div class="export-option-icon">📝</div>
+        <div class="export-option-title">Notion Markdown</div>
+        <div class="export-option-desc">Formatted table you can paste directly into Notion</div>
+      </div>
+      <div class="export-option" onclick="exportMonthly()">
+        <div class="export-option-icon">📅</div>
+        <div class="export-option-title">Monthly Summary</div>
+        <div class="export-option-desc">Stats breakdown by month — great for monthly reviews</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeExportModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- GHOST TRADE MODAL -->
+<div class="modal-overlay" id="ghost-modal">
+  <div class="modal">
+    <h2 id="ghost-modal-title">Log Skipped Setup</h2>
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date" id="g-date" /></div>
+      <div class="form-group"><label>Instrument</label>
+        <select id="g-instrument"><option value="ES">ES</option><option value="NQ">NQ</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Setup</label><select id="g-setup"></select></div>
+      <div class="form-group"><label>Direction</label>
+        <select id="g-direction"><option value="Long">Long</option><option value="Short">Short</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Regime</label>
+        <select id="g-regime"><option value="Trend">Trend</option><option value="Chop">Chop</option><option value="Unclear">Unclear</option></select>
+      </div>
+      <div class="form-group"><label>Would-have result (R)</label><input type="number" step="0.1" id="g-r" placeholder="e.g. 2.5 or -1" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Session</label>
+        <select id="g-session"><option value="">—</option><option>NY Open</option><option>Silver Bullet AM</option><option>Late AM</option><option>Lunch</option><option>NY PM</option><option>Silver Bullet PM</option><option>Power Hour</option></select>
+      </div>
+      <div class="form-group"><label>Leader</label>
+        <select id="g-leader"><option value="">—</option><option>SPY</option><option>QQQ</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Pair confirmation</label>
+        <select id="g-pairstate"><option value="">—</option><option value="Confirmed">Confirmed</option><option value="Above50">Above 50</option><option value="Below50">Below 50</option></select>
+      </div>
+      <div class="form-group"><label>Conviction</label>
+        <select id="g-conviction"><option value="">—</option><option value="A+">A+</option><option value="B">B</option><option value="C">C</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Planned target (pts)</label><input type="number" step="0.01" id="g-plannedtarget" placeholder="target you'd have used" /></div>
+      <div class="form-group"><label>Skip reason</label>
+        <select id="g-skipreason"><option value="">—</option><option>Waited for more confirmation</option><option>Didn't trust the regime</option><option>Fear after a loss</option><option>Missed the window (late)</option><option>Pair not confirmed</option><option>Size/risk fear</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group full"><label>Why did you skip it?</label><textarea id="g-reason" placeholder="Waited for more confirmation, didn't trust the regime read, fear after a loss…"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeGhostModal()">Cancel</button>
+      <button class="btn-save" id="ghost-modal-save" onclick="saveGhost()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRADE DETAIL MODAL -->
+<div class="modal-overlay" id="trade-detail-modal">
+  <div class="modal" style="width:680px;max-width:92vw;">
+    <h2 id="td-title">Trade Details</h2>
+    <div id="td-body"></div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn-cancel" id="td-delete" style="color:var(--red-loss);border-color:var(--red-loss);">Delete</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-cancel" onclick="closeTradeDetail()">Close</button>
+        <button class="btn-save" id="td-edit">Edit Trade</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-btn lightbox-close" onclick="closeLightbox()">×</button>
+  <img id="lightbox-img" src="" alt="Chart screenshot">
+  <div class="lightbox-nav">
+    <button class="lightbox-btn" onclick="lightboxNav(-1, event)">‹</button>
+    <span class="lightbox-counter" id="lightbox-counter"></span>
+    <button class="lightbox-btn" onclick="lightboxNav(1, event)">›</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== SETUPS DATA ====================
+const SETUPS = [
+  // ========== BULLISH ==========
+  { id:"BUL-1", name:"Positive 0DTE Call Cross", phase:"bullish", system:"sma",
+    desc:"10 SMA crosses above 50 SMA on 5m 0DTE calls. Enter long. 50 SMA must be turned upward or sideways — do NOT enter if 50 is turned down. No Fib involvement.",
+    wr:60, rr:1.33, timeframe:"5m",
+    confluences:[
+      {text:"50 SMA turned up or sideways",type:"boost"},
+      {text:"Cumulative TICK slope agrees (rising)",type:"boost"},
+      {text:"50 SMA still turned down → no entry",type:"warning"},
+      {text:"Cross near a Fib resistance → 67% break likely",type:""}
+    ],
+    stop:"5m candle close below 50 SMA." },
+
+  { id:"BUL-2", name:"Negative 0DTE Put Cross", phase:"bullish", system:"sma",
+    desc:"0DTE put premium goes negative — 10 SMA crosses below 50 SMA on puts. This is bullish (weakness in puts = strength in market). Take long via calls. No Fib involvement.",
+    wr:60, rr:1.33, timeframe:"5m",
+    confluences:[
+      {text:"Put 50 SMA turning down confirms put weakness",type:"boost"},
+      {text:"Weekly trend supports long bias",type:"boost"},
+      {text:"Both sides negative → neutral phase instead",type:"warning"}
+    ],
+    stop:"5m candle close below 50 SMA on calls." },
+
+  { id:"BUL-3", name:"0DTE 50SMA Bounce (Calls Crossed)", phase:"bullish", system:"sma",
+    desc:"0DTE calls already crossed positive. Price pulls back and tests the 50 SMA on 5m chart, then bounces. Buy the bounce. No Fib at this level.",
+    wr:60, rr:1.33, timeframe:"5m",
+    confluences:[
+      {text:"0DTE calls already positively crossed",type:"boost"},
+      {text:"Volume increasing on bounce candle",type:"boost"},
+      {text:"Price at 50SMA on Friday 30m → skip this bounce",type:"warning"}
+    ],
+    stop:"5m candle close below 50 SMA." },
+
+  { id:"BUL-4", name:"0DTE 50SMA Bounce + Fib Level", phase:"bullish", system:"confluence",
+    desc:"0DTE calls already crossed positive. Price pulls back to the 50 SMA on 5m AND a Fib level lines up at the same zone. Double support — high conviction. Use 50SMA stop to avoid wick-outs.",
+    wr:65, rr:2.0, timeframe:"5m + 30m",
+    confluences:[
+      {text:"Fib + 0DTE 50SMA aligned = double S/R",type:"boost"},
+      {text:"Use 50SMA stop instead of fixed Fib stop",type:"boost"},
+      {text:"0DTE calls already positively crossed",type:"boost"}
+    ],
+    stop:"5m close below 50 SMA (preferred over 11pt/60pt Fib stop — avoids wick-outs)." },
+
+  { id:"BUL-5", name:"Weekly 50SMA Bounce + Fib Level", phase:"bullish", system:"confluence",
+    desc:"Weekly calls already crossed positive. Price pulls back to the 50 SMA on 30m weekly calls AND a Fib level is nearby. Enter long on the bounce. Best when not extended on weekly TF.",
+    wr:58, rr:1.8, timeframe:"30m",
+    confluences:[
+      {text:"Fib level aligns with weekly 50SMA",type:"boost"},
+      {text:"Weekly calls positively crossed",type:"boost"},
+      {text:"Choppy month → lower reliability",type:"warning"},
+      {text:"Extended on weekly TF without Fib → risky",type:"warning"}
+    ],
+    stop:"30m candle close below 50 SMA." },
+
+  { id:"BUL-6", name:"Fib Level Bounce (Standalone)", phase:"bullish", system:"fib",
+    desc:"Weekly trend is bullish. Price pulls back into a Fib level on 30m chart. Enter long at the Fib purely on structure — no active 0DTE signal at this level. The 0DTE may be crossed somewhere but isn't interacting with the Fib.",
+    wr:46, rr:2.5, timeframe:"30m",
+    confluences:[
+      {text:"Weekly trend supports direction",type:"boost"},
+      {text:"5m premium used as trailing stop",type:""},
+      {text:"0DTE cross pushing into Fib → 67% break risk",type:"warning"},
+      {text:"No 0DTE 50SMA support at this level",type:""}
+    ],
+    stop:"ES: 11pts below Fib | NQ: 60pts below Fib." },
+
+  { id:"BUL-OPEN", name:"Open Bullish (Discretionary / Logic-Based)", phase:"bullish", system:"open", open:true,
+    desc:"Freeform long taken on your own read of the market when no predefined bullish setup fits cleanly. Use this to log trades you took purely on logic. Write your full thesis in the comment and attach charts so you can review the discretionary calls separately from your systematic ones.",
+    wr:0, rr:0, timeframe:"any",
+    confluences:[
+      {text:"State your bullish thesis before entry",type:"boost"},
+      {text:"Define stop & target up front",type:"boost"},
+      {text:"No mechanical signal — review these honestly",type:"warning"}
+    ],
+    stop:"Discretionary — define before entry and note it in the comment." },
+
+  // ========== BEARISH ==========
+  { id:"BER-1", name:"Positive 0DTE Put Cross", phase:"bearish", system:"sma",
+    desc:"10 SMA crosses above 50 SMA on 5m 0DTE puts. Enter short. 50 SMA must be turned upward or sideways on puts — do NOT enter if 50 is turned down. No Fib involvement.",
+    wr:60, rr:1.33, timeframe:"5m",
+    confluences:[
+      {text:"50 SMA turned up or sideways on puts",type:"boost"},
+      {text:"Cumulative TICK slope agrees (falling)",type:"boost"},
+      {text:"50 SMA still turned down on puts → no entry",type:"warning"},
+      {text:"Cross near a Fib support → 67% break likely",type:""}
+    ],
+    stop:"5m candle close below 50 SMA on puts." },
+
+  { id:"BER-2", name:"Negative 0DTE Call Cross", phase:"bearish", system:"sma",
+    desc:"0DTE call premium goes negative — 10 SMA crosses below 50 SMA on calls. This is bearish (weakness in calls = weakness in market). Take short via puts. No Fib involvement.",
+    wr:60, rr:1.33, timeframe:"5m",
+    confluences:[
+      {text:"Call 50 SMA turning down confirms call weakness",type:"boost"},
+      {text:"Weekly trend supports short bias",type:"boost"},
+      {text:"Both sides negative → neutral phase instead",type:"warning"}
+    ],
+    stop:"5m candle close below 50 SMA on puts." },
+
+  { id:"BER-3", name:"0DTE 50SMA Bounce (Puts Crossed)", phase:"bearish", system:"sma",
+    desc:"0DTE puts already crossed positive. Price pulls back up and tests the 50 SMA on 5m chart, then rejects. Short the rejection. No Fib at this level.",
+    wr:60, rr:1.33, timeframe:"5m",
+    confluences:[
+      {text:"0DTE puts already positively crossed",type:"boost"},
+      {text:"Volume increasing on rejection candle",type:"boost"},
+      {text:"Price at 50SMA on Friday 30m → skip this bounce",type:"warning"}
+    ],
+    stop:"5m candle close above 50 SMA on puts." },
+
+  { id:"BER-4", name:"0DTE 50SMA Bounce + Fib Level", phase:"bearish", system:"confluence",
+    desc:"0DTE puts already crossed positive. Price pulls back up to the 50 SMA on 5m AND a Fib level lines up at the same zone. Double resistance — high conviction. Use 50SMA stop to avoid wick-outs.",
+    wr:65, rr:2.0, timeframe:"5m + 30m",
+    confluences:[
+      {text:"Fib + 0DTE 50SMA aligned = double S/R",type:"boost"},
+      {text:"Use 50SMA stop instead of fixed Fib stop",type:"boost"},
+      {text:"0DTE puts already positively crossed",type:"boost"}
+    ],
+    stop:"5m close above 50 SMA on puts (preferred over 11pt/60pt Fib stop)." },
+
+  { id:"BER-5", name:"Weekly 50SMA Bounce + Fib Level", phase:"bearish", system:"confluence",
+    desc:"Weekly puts already crossed positive. Price pulls back up to the 50 SMA on 30m weekly puts AND a Fib level is nearby. Short the rejection. Best when not extended on weekly TF.",
+    wr:58, rr:1.8, timeframe:"30m",
+    confluences:[
+      {text:"Fib level aligns with weekly 50SMA",type:"boost"},
+      {text:"Weekly puts positively crossed",type:"boost"},
+      {text:"Choppy month → lower reliability",type:"warning"},
+      {text:"Extended on weekly TF without Fib → risky",type:"warning"}
+    ],
+    stop:"30m candle close above 50 SMA on puts." },
+
+  { id:"BER-6", name:"Fib Level Bounce (Standalone)", phase:"bearish", system:"fib",
+    desc:"Weekly trend is bearish. Price pulls back up into a Fib level on 30m chart. Enter short at the Fib purely on structure — no active 0DTE signal at this level.",
+    wr:46, rr:2.5, timeframe:"30m",
+    confluences:[
+      {text:"Weekly trend supports direction",type:"boost"},
+      {text:"5m premium used as trailing stop",type:""},
+      {text:"0DTE cross pushing into Fib → 67% break risk",type:"warning"},
+      {text:"No 0DTE 50SMA resistance at this level",type:""}
+    ],
+    stop:"ES: 11pts above Fib | NQ: 60pts above Fib." },
+
+  { id:"BER-OPEN", name:"Open Bearish (Discretionary / Logic-Based)", phase:"bearish", system:"open", open:true,
+    desc:"Freeform short taken on your own read of the market when no predefined bearish setup fits cleanly. Use this to log trades you took purely on logic. Write your full thesis in the comment and attach charts so you can review the discretionary calls separately from your systematic ones.",
+    wr:0, rr:0, timeframe:"any",
+    confluences:[
+      {text:"State your bearish thesis before entry",type:"boost"},
+      {text:"Define stop & target up front",type:"boost"},
+      {text:"No mechanical signal — review these honestly",type:"warning"}
+    ],
+    stop:"Discretionary — define before entry and note it in the comment." },
+
+  // ========== NEUTRAL ==========
+  { id:"NEU-1", name:"Short Fib at Top of Neutral Range", phase:"neutral", system:"fib",
+    desc:"Market is neutral (30m premium crossed back, trend didn't develop). Short the Fib level at the top of the neutral range as a reaction zone.",
+    wr:46, rr:2.5, timeframe:"30m",
+    confluences:[
+      {text:"Both Friday premiums negative confirms neutral",type:"boost"},
+      {text:"0DTE cross pushing into top Fib → 67% break risk",type:"warning"},
+      {text:"No HTF level supporting Fib → weaker hold",type:"warning"}
+    ],
+    stop:"ES: 11pts above Fib | NQ: 60pts above Fib." },
+
+  { id:"NEU-2", name:"Long Fib at Bottom of Neutral Range", phase:"neutral", system:"fib",
+    desc:"Market is neutral. Long the Fib level at the bottom of the neutral range as a reaction zone.",
+    wr:46, rr:2.5, timeframe:"30m",
+    confluences:[
+      {text:"Both Friday premiums negative confirms neutral",type:"boost"},
+      {text:"0DTE cross pushing into bottom Fib → 67% break risk",type:"warning"},
+      {text:"No HTF level supporting Fib → weaker hold",type:"warning"}
+    ],
+    stop:"ES: 11pts below Fib | NQ: 60pts below Fib." },
+
+  { id:"NEU-3", name:"Neutral Fib + 50SMA Double S/R (Top)", phase:"neutral", system:"confluence",
+    desc:"Neutral range — both contracts negative. At the top of the range, the Fib lines up with the 0DTE calls testing their 50 SMA. Double resistance: structural Fib + micro 50SMA. High conviction short.",
+    wr:65, rr:2.0, timeframe:"5m + 30m",
+    confluences:[
+      {text:"Top Fib + call 50SMA = double resistance",type:"boost"},
+      {text:"Both contracts negative confirms neutral",type:"boost"},
+      {text:"Use 50SMA stop (avoids wick-out)",type:"boost"}
+    ],
+    stop:"5m close above call 50 SMA." },
+
+  { id:"NEU-4", name:"Neutral Fib + 50SMA Double S/R (Bottom)", phase:"neutral", system:"confluence",
+    desc:"Neutral range — both contracts negative. At the bottom of the range, the Fib lines up with the 0DTE puts testing their 50 SMA. Double support: structural Fib + micro 50SMA. High conviction long.",
+    wr:65, rr:2.0, timeframe:"5m + 30m",
+    confluences:[
+      {text:"Bottom Fib + put 50SMA = double support",type:"boost"},
+      {text:"Both contracts negative confirms neutral",type:"boost"},
+      {text:"Use 50SMA stop (avoids wick-out)",type:"boost"}
+    ],
+    stop:"5m close below put 50 SMA." },
+
+  { id:"NEU-OPEN", name:"Open Neutral (Discretionary / Logic-Based)", phase:"neutral", system:"open", open:true,
+    desc:"Freeform range/neutral trade taken on your own read when no predefined neutral setup fits cleanly. Use this to log trades you took purely on logic. Write your full thesis in the comment and attach charts so you can review the discretionary calls separately from your systematic ones.",
+    wr:0, rr:0, timeframe:"any",
+    confluences:[
+      {text:"State your range thesis before entry",type:"boost"},
+      {text:"Define stop & target up front",type:"boost"},
+      {text:"No mechanical signal — review these honestly",type:"warning"}
+    ],
+    stop:"Discretionary — define before entry and note it in the comment." },
+
+  // ========== MISCELLANEOUS ==========
+  { id:"MISC-1", name:"2+ Fib Extension Fade", phase:"misc", system:"fib",
+    desc:"Price has moved 2+ Fib levels in one day with no retracement. Take the opposite side of trend from the 3rd Fib level onwards. May align with overbought 0DTE levels but not required.",
+    wr:50, rr:2.0, timeframe:"30m",
+    confluences:[
+      {text:"3rd Fib and beyond = fade zone",type:"boost"},
+      {text:"0DTE overbought (+3.50-4.00 above 50)",type:"boost"},
+      {text:"0DTE momentum still strong → proceed anyway",type:""}
+    ],
+    stop:"ES: 11pts past 3rd Fib | NQ: 60pts past." },
+
+  { id:"MISC-2", name:"Overbought 0DTE Fade", phase:"misc", system:"sma",
+    desc:"0DTE contract is +3.50 to +4.00 above its 50 SMA. Buy the overbought contract (0DTE ONLY — never weeklies). Mean reversion play.",
+    wr:55, rr:1.5, timeframe:"5m",
+    confluences:[
+      {text:"+3.50 to +4.00 above 50 SMA",type:"boost"},
+      {text:"Near Fib level → extra conviction",type:"boost"},
+      {text:"0DTE only — NOT on weeklies",type:"warning"}
+    ],
+    stop:"5m candle close — if it keeps running, exit." },
+
+  { id:"MISC-3", name:"0DTE Cross Into Fib (67% Break Warning)", phase:"misc", system:"confluence",
+    desc:"A 0DTE cross is actively pushing price into a Fib level. Without a HTF level supporting the Fib, 67% likelihood the Fib breaks. Consider NOT fading this — instead, trade the break direction if 30m confirms.",
+    wr:33, rr:2.5, timeframe:"5m + 30m",
+    confluences:[
+      {text:"No HTF level supporting Fib → likely breaks (67%)",type:"warning"},
+      {text:"HTF level aligns with Fib → may hold",type:"boost"},
+      {text:"If break confirmed on 30m close → trade break direction",type:""}
+    ],
+    stop:"If fading: ES 11pts / NQ 60pts. If trading break: retest of broken Fib." },
+
+  { id:"MISC-4", name:"Weekly 50SMA Bounce (No Fib — Double SMA)", phase:"misc", system:"sma",
+    desc:"Weekly contracts crossed positive. Price pulls back to the weekly 50 SMA and the 30m or 1H 50 SMA is also nearby (double SMA confluence). No Fib needed because the SMA stack provides structure. Only take this when NOT extended on the weekly TF.",
+    wr:58, rr:1.5, timeframe:"30m",
+    confluences:[
+      {text:"Weekly 50SMA + 30m/1H 50SMA nearby = double SMA",type:"boost"},
+      {text:"Weekly contracts positively crossed",type:"boost"},
+      {text:"Extended on weekly TF → need Fib instead (see BUL-5/BER-5)",type:"warning"},
+      {text:"Choppy month → lower reliability",type:"warning"}
+    ],
+    stop:"30m candle close below/above 50 SMA." },
+];
+
+// ==================== STATE ====================
+let trades = JSON.parse(localStorage.getItem('trades') || '[]');
+
+// ==================== TOAST ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ==================== NAV ====================
+function switchPage(page, btn) {
+  // Save any open journal note before leaving the journal tab
+  if (document.getElementById('page-journal').classList.contains('active')) saveCurrentNote();
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+  if (page === 'dashboard') updateDashboard();
+  if (page === 'analytics') renderAnalytics();
+  if (page === 'explorer') renderExplorer();
+  if (page === 'journal') initJournal();
+}
+
+// ==================== SETUPS ====================
+function renderSetups(filter = 'all') {
+  const container = document.getElementById('setups-container');
+  let filtered = SETUPS;
+  if (filter === 'bullish') filtered = SETUPS.filter(s => s.phase === 'bullish');
+  else if (filter === 'bearish') filtered = SETUPS.filter(s => s.phase === 'bearish');
+  else if (filter === 'neutral') filtered = SETUPS.filter(s => s.phase === 'neutral');
+  else if (filter === 'misc') filtered = SETUPS.filter(s => s.phase === 'misc');
+
+  let html = '';
+  const phaseOrder = ['bullish','bearish','neutral','misc'];
+  const phaseLabels = { bullish:'BULLISH', bearish:'BEARISH', neutral:'NEUTRAL', misc:'MISCELLANEOUS' };
+  const phaseClasses = { bullish:'bullish', bearish:'bearish', neutral:'neutral', misc:'' };
+
+  phaseOrder.forEach(phase => {
+    const ps = filtered.filter(s => s.phase === phase);
+    if (!ps.length) return;
+    const cls = phaseClasses[phase];
+    const styleAttr = phase === 'misc' ? ' style="background:var(--bg-secondary);color:var(--text-secondary);"' : '';
+    html += `<div class="phase-group"><div class="phase-label ${cls}"${styleAttr}>${phaseLabels[phase]} (${ps.length})</div><div class="setup-cards">`;
+    ps.forEach(s => {
+      const ev = (s.wr/100*s.rr - (1-s.wr/100));
+      const metaHtml = s.open
+        ? `<div class="meta-item"><span class="meta-value" style="color:var(--text-secondary);font-style:italic;">Discretionary — logged on logic</span></div>`
+        : `<div class="meta-item"><span class="meta-label">WR:</span><span class="meta-value wr">${s.wr}%</span></div>
+          <div class="meta-item"><span class="meta-label">RR:</span><span class="meta-value rr">${s.rr}:1</span></div>
+          <div class="meta-item"><span class="meta-label">EV:</span><span class="meta-value" style="color:${ev>0?'var(--green-profit)':'var(--red-loss)'}">${(ev*100).toFixed(0)}%</span></div>`;
+      html += `<div class="setup-card">
+        <div class="setup-card-header">
+          <div class="setup-id">${s.id}</div>
+          <div style="display:flex;gap:6px;">
+            <span class="conf-tag" style="font-family:'Space Mono',monospace;font-size:10px;">${s.timeframe}</span>
+            <span class="conf-tag" style="text-transform:uppercase;font-size:10px;">${s.system}</span>
+          </div>
+        </div>
+        <div class="setup-name">${s.name}</div>
+        <div class="setup-desc">${s.desc}</div>
+        <div class="setup-meta">
+          ${metaHtml}
+        </div>
+        <div class="confluences">
+          <div class="conf-title">Confluences & Warnings</div>
+          <div class="conf-list">${s.confluences.map(c => `<span class="conf-tag ${c.type}">${c.type==='warning'?'⚠ ':c.type==='boost'?'✦ ':''}${c.text}</span>`).join('')}</div>
+        </div>
+        <div class="stop-rule"><strong>Stop:</strong> ${s.stop}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+function filterSetups(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSetups(filter);
+}
+
+// ==================== TRADE MODAL ====================
+let pendingImages = [];
+
+function handleImageSelect(event) {
+  const files = Array.from(event.target.files);
+  files.forEach(file => processTradeImageFile(file));
+  event.target.value = '';
+}
+
+// Shared pipeline: compress any image File/Blob and add to the pending trade images
+function processTradeImageFile(file) {
+  if (!file || file.type.indexOf('image') !== 0) return;
+  if (pendingImages.length >= 4) { showToast('Max 4 charts per trade'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    // Compress image to reduce localStorage usage
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 1200, maxH = 900;
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = h * maxW / w; w = maxW; }
+      if (h > maxH) { w = w * maxH / h; h = maxH; }
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.7);
+      if (pendingImages.length >= 4) return;
+      pendingImages.push(compressed);
+      renderImagePreviews();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Paste charts straight from the clipboard while the trade modal is open
+document.addEventListener('paste', function(e) {
+  if (!document.getElementById('trade-modal').classList.contains('show')) return;
+  const items = (e.clipboardData || window.clipboardData).items;
+  if (!items) return;
+  let pasted = 0;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].type.indexOf('image') === 0) {
+      const blob = items[i].getAsFile();
+      if (blob) { processTradeImageFile(blob); pasted++; }
+    }
+  }
+  if (pasted > 0) { e.preventDefault(); showToast(pasted > 1 ? pasted + ' charts pasted' : 'Chart pasted from clipboard'); }
+});
+
+function removePreviewImage(index) {
+  pendingImages.splice(index, 1);
+  renderImagePreviews();
+}
+
+function renderImagePreviews() {
+  const container = document.getElementById('f-img-previews');
+  const hint = document.getElementById('f-img-hint');
+  const zone = document.getElementById('f-img-zone');
+
+  if (pendingImages.length === 0) {
+    hint.style.display = 'block';
+    zone.classList.remove('has-images');
+    container.innerHTML = '';
+    return;
+  }
+
+  hint.style.display = 'none';
+  zone.classList.add('has-images');
+  container.innerHTML = pendingImages.map((src, i) =>
+    `<div class="img-preview-item">
+      <img src="${src}" />
+      <button class="img-preview-remove" onclick="event.stopPropagation(); removePreviewImage(${i})">×</button>
+    </div>`
+  ).join('') + (pendingImages.length < 4 ? `<div class="img-preview-item" style="display:flex;align-items:center;justify-content:center;background:var(--bg-secondary);cursor:pointer;" onclick="event.stopPropagation(); document.getElementById('f-img-input').click()"><span style="color:var(--text-muted);font-size:20px;">+</span></div>` : '');
+}
+
+// Drag and drop support
+document.addEventListener('DOMContentLoaded', function() {
+  const zone = document.getElementById('f-img-zone');
+  zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.style.borderColor = 'var(--accent)'; zone.style.background = 'var(--accent-subtle)'; });
+  zone.addEventListener('dragleave', function(e) { e.preventDefault(); zone.style.borderColor = ''; zone.style.background = ''; });
+  zone.addEventListener('drop', function(e) {
+    e.preventDefault(); zone.style.borderColor = ''; zone.style.background = '';
+    const dt = e.dataTransfer;
+    if (dt.files.length) {
+      const input = document.getElementById('f-img-input');
+      input.files = dt.files;
+      handleImageSelect({ target: input });
+    }
+  });
+});
+
+function populateSetupDropdown() {
+  const sel = document.getElementById('f-setup');
+  sel.innerHTML = '';
+  SETUPS.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = `${s.id} — ${s.name}`;
+    sel.appendChild(opt);
+  });
+}
+
+// ==================== ENTRY GATES ====================
+const GATE_SETS = {
+  htf: [
+    {id:'noHHResist',  t:'No higher-higher-TF resistance in the path', s:'nothing above the HTF trend blocking the move'},
+    {id:'dteAlignsHTF',t:'0DTE play aligns with the HTF trend', s:'same direction as the higher timeframe'},
+    {id:'pairAlign',   t:'Pair aligns — if SPY crosses, QQQ at least breaks above its 50', s:'leader crossed · laggard ≥ Above 50'},
+    {id:'slope',       t:'50 SMA flat or going my direction', s:''},
+    {id:'smtDiverge',  t:'SMT divergence at the 50 — SPY-anchored', s:'SPY taps its 0DTE 50 & marks the extreme; the stronger index doesn’t reach its own 50. SPY is always the reference — the QQQ-taps mirror doesn’t count.'}
+  ],
+  notrend: [
+    {id:'noWeekly50',  t:'Not trading into a weekly call / put 50 SMA', s:'no weekly-premium 50 parked in the path'},
+    {id:'bothCrossed', t:'Both SPY and QQQ crossed — no lag', s:'full confirmation, not just laggard above 50'},
+    {id:'slopeRange',  t:'50 SMA going with the trade', s:'moving your way, not merely flat'}
+  ]
+};
+let gateRegime = 'htf';
+let gateState = {};
+
+function gateActiveSet(){ return GATE_SETS[gateRegime]; }
+function gatesAllClear(){ return gateActiveSet().every(g => gateState[g.id]); }
+function gatesFailedList(){ return gateActiveSet().filter(g => !gateState[g.id]).map(g => g.id); }
+
+function renderGateList(){
+  const wrap = document.getElementById('gate-list');
+  wrap.innerHTML = gateActiveSet().map(g => `
+    <label class="gate-opt">
+      <input type="checkbox" data-gid="${g.id}" ${gateState[g.id] ? 'checked' : ''}>
+      <span class="gl">${g.t}${g.s ? `<small>${g.s}</small>` : ''}</span>
+    </label>`).join('');
+  [...document.querySelectorAll('#gate-regime button')].forEach(b =>
+    b.classList.toggle('on', b.dataset.htf === (gateRegime === 'htf' ? '1' : '0')));
+  updateGateStatus();
+}
+
+function updateGateStatus(){
+  const el = document.getElementById('gate-status');
+  if (gatesAllClear()) {
+    const s = document.getElementById('gate-sflag').checked;
+    el.className = 'gate-status ok';
+    el.innerHTML = s ? '✓ Valid setup — S-tier structural match' : '✓ Valid setup — all gates clear';
+  } else {
+    const miss = gatesFailedList().length;
+    el.className = 'gate-status bad';
+    el.innerHTML = `⚠ ${miss} gate${miss > 1 ? 's' : ''} not clear — if you didn’t take it, <a onclick="gateToGhost()">log it as a skip</a>. Saving anyway records it as a rule violation.`;
+  }
+}
+
+function resetGates(){
+  gateRegime = 'htf'; gateState = {};
+  document.getElementById('gate-sflag').checked = false;
+  renderGateList();
+}
+function restoreGates(t){
+  const tc = t && t.triggerChecklist;
+  gateRegime = (t && t.htfTrend === false) || (tc && tc.regime === 'no-trend') ? 'notrend' : 'htf';
+  gateState = (tc && tc.gates) ? { ...tc.gates } : {};
+  document.getElementById('gate-sflag').checked = !!(t && (t.setupTier === 'S' || (tc && tc.sFlag)));
+  renderGateList();
+}
+function gateToGhost(){
+  const carry = {
+    date: document.getElementById('f-date').value,
+    instrument: document.getElementById('f-instrument').value,
+    setup: document.getElementById('f-setup').value,
+    direction: document.getElementById('f-direction').value,
+    regime: document.getElementById('f-regime').value
+  };
+  closeModal();
+  openGhostFromGates(carry);
+}
+
+function initGates(){
+  document.getElementById('gate-regime').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    gateRegime = b.dataset.htf === '1' ? 'htf' : 'notrend';
+    renderGateList();
+  });
+  document.getElementById('gate-list').addEventListener('change', e => {
+    const cb = e.target.closest('input[data-gid]'); if (!cb) return;
+    gateState[cb.dataset.gid] = cb.checked;
+    updateGateStatus();
+  });
+  document.getElementById('gate-sflag').addEventListener('change', updateGateStatus);
+  resetGates();
+}
+initGates();
+
+let editingTradeId = null;
+
+function openModal(editId = null) {
+  editingTradeId = editId || null;
+  document.getElementById('trade-modal').classList.add('show');
+  populateSetupDropdown();
+
+  const title = document.getElementById('trade-modal-title');
+  const saveBtn = document.getElementById('trade-modal-save');
+
+  if (editingTradeId) {
+    const t = trades.find(tr => tr.id === editingTradeId);
+    if (!t) { editingTradeId = null; closeModal(); return; }
+    title.textContent = 'Edit Trade';
+    saveBtn.textContent = 'Save Changes';
+
+    document.getElementById('f-date').value = t.date;
+    document.getElementById('f-instrument').value = t.instrument;
+    // Ensure the trade's setup exists in the dropdown (covers renamed/removed setups)
+    const sel = document.getElementById('f-setup');
+    if (t.setup && ![...sel.options].some(o => o.value === t.setup)) {
+      const opt = document.createElement('option');
+      opt.value = t.setup; opt.textContent = t.setup;
+      sel.appendChild(opt);
+    }
+    sel.value = t.setup;
+    document.getElementById('f-direction').value = t.direction;
+    document.getElementById('f-entry').value = t.entry;
+    document.getElementById('f-exit').value = t.exit;
+    document.getElementById('f-stop').value = t.stopDist || '';
+    document.getElementById('f-phase').value = t.phase || 'Bullish';
+    document.getElementById('f-outcome').value = t.outcome === 'BE' ? 'BE' : 'auto';
+    document.getElementById('f-regime').value = t.regime || 'Trend';
+    document.getElementById('f-grade').value = t.grade || '';
+    document.getElementById('f-mfe').value = isFinite(t.mfe) ? t.mfe : '';
+    document.getElementById('f-mae').value = isFinite(t.mae) ? t.mae : '';
+    document.getElementById('f-comment').value = t.comment || '';
+    pendingImages = [...(t.images || [])];
+  } else {
+    title.textContent = 'Log New Trade';
+    saveBtn.textContent = 'Save Trade';
+    document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+    ['f-entry','f-exit','f-stop','f-comment','f-mfe','f-mae'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-outcome').value = 'auto';
+    document.getElementById('f-regime').value = 'Trend';
+    document.getElementById('f-grade').value = '';
+    pendingImages = [];
+  }
+  applyExtraFields(editingTradeId ? trades.find(tr => tr.id === editingTradeId) : null);
+  if (editingTradeId) { restoreGates(trades.find(tr => tr.id === editingTradeId)); } else { resetGates(); }
+  renderImagePreviews();
+}
+
+function applyExtraFields(t){
+  const S=(id,v)=>{const el=document.getElementById(id); if(el) el.value=(v==null?'':v);};
+  const num=v=>(typeof v==='number'&&isFinite(v))?v:'';
+  S('f-session', t?(t.session||''):'');
+  S('f-leader', t?(t.leader||''):'');
+  S('f-pairstate', t?(t.pairState||''):'');
+  S('f-plannedtarget', t?num(t.plannedTarget):'');
+  S('f-conviction', t?(t.conviction||''):'');
+  S('f-entrytiming', t?(t.entryVsTrigger||''):'');
+  S('f-exitreason', t?(t.exitReason||''):'');
+  S('f-plannedentry', t?num(t.plannedEntry):'');
+  S('f-premium', t?num(t.premiumAtCross):'');
+  S('f-mistake', t?(t.mistakeTag||''):'');
+  S('f-state', t?(t.state||''):'');
+  S('f-wouldrepeat', t?(t.wouldRepeat||''):'');
+}
+
+function closeModal() {
+  document.getElementById('trade-modal').classList.remove('show');
+  editingTradeId = null;
+}
+
+function saveTrade() {
+  const entry = parseFloat(document.getElementById('f-entry').value);
+  const exit = parseFloat(document.getElementById('f-exit').value);
+  const dir = document.getElementById('f-direction').value;
+  const stopDist = parseFloat(document.getElementById('f-stop').value) || 0;
+  const outcomeSelect = document.getElementById('f-outcome').value;
+  if (isNaN(entry) || isNaN(exit)) { alert('Enter valid entry/exit prices'); return; }
+
+  const pnl = dir === 'Long' ? (exit - entry) : (entry - exit);
+  const rr = stopDist > 0 ? Math.abs(pnl / stopDist) : 0;
+  const outcome = outcomeSelect === 'BE' ? 'BE' : (pnl > 0 ? 'W' : (pnl < 0 ? 'L' : 'BE'));
+
+  // Entry-gate stamp — only recorded when the gates were actually engaged, so
+  // logging a trade without touching them (or editing an old pre-gate trade)
+  // doesn't get mislabelled as a violation.
+  const gTouched = gateActiveSet().some(g => gateState[g.id]) || document.getElementById('gate-sflag').checked;
+  let gHtfTrend = null, gGatesPassed = null, gGatesFailed = [], gSetupTier = null, gChecklist = null;
+  if (gTouched) {
+    const clear = gatesAllClear();
+    const sflag = document.getElementById('gate-sflag').checked;
+    gHtfTrend = (gateRegime === 'htf');
+    gGatesPassed = clear;
+    gGatesFailed = gatesFailedList();
+    gSetupTier = clear ? (sflag ? 'S' : 'Valid') : 'Violation';
+    gChecklist = {
+      regime: gateRegime === 'htf' ? 'HTF-trend' : 'no-trend',
+      gates: Object.fromEntries(gateActiveSet().map(g => [g.id, !!gateState[g.id]])),
+      sFlag: sflag
+    };
+  }
+
+  const tradeData = {
+    date: document.getElementById('f-date').value,
+    instrument: document.getElementById('f-instrument').value,
+    setup: document.getElementById('f-setup').value,
+    direction: dir, entry, exit,
+    pnl: Math.round(pnl * 100) / 100,
+    rr: Math.round(rr * 100) / 100,
+    phase: document.getElementById('f-phase').value,
+    outcome: outcome,
+    comment: document.getElementById('f-comment').value,
+    images: [...pendingImages],
+    stopDist,
+    regime: document.getElementById('f-regime').value,
+    grade: document.getElementById('f-grade').value,
+    mfe: parseFloat(document.getElementById('f-mfe').value),
+    mae: parseFloat(document.getElementById('f-mae').value),
+    session: document.getElementById('f-session').value,
+    leader: document.getElementById('f-leader').value,
+    pairState: document.getElementById('f-pairstate').value,
+    plannedTarget: parseFloat(document.getElementById('f-plannedtarget').value),
+    conviction: document.getElementById('f-conviction').value,
+    entryVsTrigger: document.getElementById('f-entrytiming').value,
+    exitReason: document.getElementById('f-exitreason').value,
+    plannedEntry: parseFloat(document.getElementById('f-plannedentry').value),
+    premiumAtCross: parseFloat(document.getElementById('f-premium').value),
+    mistakeTag: document.getElementById('f-mistake').value,
+    state: document.getElementById('f-state').value,
+    wouldRepeat: document.getElementById('f-wouldrepeat').value,
+    htfTrend: gHtfTrend,
+    gatesPassed: gGatesPassed,
+    gatesFailed: gGatesFailed,
+    setupTier: gSetupTier,
+    triggerChecklist: gChecklist
+  };
+
+  const wasEditing = !!editingTradeId;
+  if (wasEditing) {
+    const idx = trades.findIndex(t => t.id === editingTradeId);
+    if (idx !== -1) trades[idx] = { ...trades[idx], ...tradeData };
+  } else {
+    trades.push({ id: Date.now(), ...tradeData });
+  }
+
+  saveTrades();
+  closeModal();
+  renderTradeLog();
+  updateDashboard();
+  showToast(wasEditing ? 'Trade updated' : 'Trade saved');
+
+  pendingImages = [];
+  ['f-entry','f-exit','f-stop','f-comment','f-mfe','f-mae'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-outcome').value = 'auto';
+  document.getElementById('f-regime').value = 'Trend';
+  applyExtraFields(null);
+}
+
+function deleteTrade(id) {
+  if (!confirm('Delete this trade?')) return;
+  trades = trades.filter(t => t.id !== id);
+  saveTrades(); renderTradeLog(); updateDashboard();
+  showToast('Trade deleted');
+}
+
+function updateComment(id, value) {
+  const t = trades.find(t => t.id === id);
+  if (t) { t.comment = value; saveTrades(); }
+}
+
+function saveTrades() {
+  try {
+    localStorage.setItem('trades', JSON.stringify(trades));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError' || e.code === 22) {
+      showToast('Storage full — export a backup and clear old trades, or reduce chart screenshots');
+    }
+  }
+}
+
+// ==================== LOG FILTERS ====================
+function populateFilterSetups() {
+  const sel = document.getElementById('flt-setup');
+  const current = sel.value;
+  const used = [...new Set(trades.map(t => t.setup).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="all">All</option>' + used.map(s => `<option value="${s}">${s}</option>`).join('');
+  if ([...sel.options].some(o => o.value === current)) sel.value = current;
+}
+
+function getFilteredTrades() {
+  const fs = document.getElementById('flt-setup').value;
+  const fr = document.getElementById('flt-regime').value;
+  const fo = document.getElementById('flt-outcome').value;
+  const fg = document.getElementById('flt-grade').value;
+  const from = document.getElementById('flt-from').value;
+  const to = document.getElementById('flt-to').value;
+  return trades.filter(t => {
+    if (fs !== 'all' && t.setup !== fs) return false;
+    if (fr !== 'all' && (t.regime || 'Unclear') !== fr) return false;
+    if (fo !== 'all' && getOutcome(t) !== fo) return false;
+    if (fg !== 'all') {
+      if (fg === 'none' && t.grade) return false;
+      if (fg !== 'none' && t.grade !== fg) return false;
+    }
+    if (from && t.date < from) return false;
+    if (to && t.date > to) return false;
+    return true;
+  });
+}
+
+function applyLogFilters() { renderTradeLog(); }
+
+function resetLogFilters() {
+  document.getElementById('flt-setup').value = 'all';
+  document.getElementById('flt-regime').value = 'all';
+  document.getElementById('flt-outcome').value = 'all';
+  document.getElementById('flt-grade').value = 'all';
+  document.getElementById('flt-from').value = '';
+  document.getElementById('flt-to').value = '';
+  renderTradeLog();
+}
+
+function gradeBadge(g) {
+  return g ? `<span class="grade-badge grade-${g}">${g}</span>` : '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+}
+
+function renderTradeLog() {
+  populateFilterSetups();
+  const body = document.getElementById('trade-log-body');
+  const countEl = document.getElementById('flt-count');
+  if (!trades.length) {
+    body.innerHTML = '<tr><td colspan="13" class="empty-log">No trades logged yet. Click "+ Log Trade" to start tracking.</td></tr>';
+    countEl.textContent = '';
+    return;
+  }
+  const filtered = getFilteredTrades();
+  countEl.textContent = filtered.length === trades.length
+    ? trades.length + ' trade' + (trades.length === 1 ? '' : 's')
+    : 'Showing ' + filtered.length + ' of ' + trades.length;
+  if (!filtered.length) {
+    body.innerHTML = '<tr><td colspan="13" class="empty-log">No trades match the current filters.</td></tr>';
+    return;
+  }
+  const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
+  body.innerHTML = sorted.map(t => {
+    const imgs = t.images && t.images.length > 0
+      ? `<div class="trade-images">${t.images.map((src, i) =>
+          `<div class="trade-thumb" onclick="openLightbox(${t.id}, ${i})"><img src="${src}" /></div>`
+        ).join('')}</div>`
+      : '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+
+    const oc = getOutcome(t);
+    const ocLabel = oc === 'W' ? 'Win' : oc === 'L' ? 'Loss' : 'BE';
+    const ocClass = oc === 'W' ? 'outcome-w' : oc === 'L' ? 'outcome-l' : 'outcome-be';
+
+    return `<tr class="trade-row" onclick="handleRowClick(event, ${t.id})">
+    <td style="font-family:'Space Mono',monospace;font-size:12px;white-space:nowrap;">${t.date}</td>
+    <td><span class="instrument-tag">${t.instrument}</span></td>
+    <td style="font-size:12px;">${t.setup}</td>
+    <td><span class="direction-${t.direction.toLowerCase()}">${t.direction}</span></td>
+    <td style="font-family:'Space Mono',monospace;font-size:12px;">${t.entry.toFixed(2)}</td>
+    <td style="font-family:'Space Mono',monospace;font-size:12px;">${t.exit.toFixed(2)}</td>
+    <td class="${t.pnl >= 0 ? 'pnl-positive' : 'pnl-negative'}">${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2)}</td>
+    <td style="font-family:'Space Mono',monospace;font-size:12px;">${t.rr.toFixed(2)}</td>
+    <td><span class="${ocClass}">${ocLabel}</span></td>
+    <td>${gradeBadge(t.grade)}</td>
+    <td class="comment-cell"><textarea class="comment-input" onchange="updateComment(${t.id}, this.value)">${t.comment || ''}</textarea></td>
+    <td>${imgs}</td>
+    <td><button class="delete-btn" onclick="deleteTrade(${t.id})">×</button></td>
+  </tr>`;
+  }).join('');
+}
+
+// ==================== TRADE DETAIL VIEW ====================
+let detailTradeId = null;
+
+function handleRowClick(event, id) {
+  // Ignore clicks on interactive elements inside the row
+  if (event.target.closest('textarea, button, .trade-thumb')) return;
+  openTradeDetail(id);
+}
+
+function openTradeDetail(id) {
+  const t = trades.find(tr => tr.id === id);
+  if (!t) return;
+  detailTradeId = id;
+
+  const oc = getOutcome(t);
+  const ocLabel = oc === 'W' ? 'Win' : oc === 'L' ? 'Loss' : 'Breakeven';
+  const ocColor = oc === 'W' ? 'var(--green-profit)' : oc === 'L' ? 'var(--red-loss)' : 'var(--text-secondary)';
+  const m = tradeR(t);
+
+  const field = (label, value, color) =>
+    `<div style="padding:10px 0;border-bottom:1px solid var(--border-light);">
+      <div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;">${label}</div>
+      <div style="font-family:'Space Mono',monospace;font-size:14px;font-weight:500;color:${color || 'var(--text-primary)'};">${value}</div>
+    </div>`;
+
+  const setupObj = SETUPS.find(s => s.id === t.setup);
+  const setupLabel = setupObj ? `${setupObj.id} — ${setupObj.name}` : t.setup;
+
+  let html = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 24px;">';
+  html += field('Date', t.date);
+  html += field('Instrument', t.instrument);
+  html += field('Direction', t.direction, t.direction === 'Long' ? 'var(--green-profit)' : 'var(--red-loss)');
+  html += field('Entry', t.entry.toFixed(2));
+  html += field('Exit', t.exit.toFixed(2));
+  html += field('Stop Distance', t.stopDist > 0 ? t.stopDist + ' pts' : '—');
+  html += field('P&amp;L', (t.pnl >= 0 ? '+' : '') + t.pnl.toFixed(2) + ' pts', t.pnl >= 0 ? 'var(--green-profit)' : 'var(--red-loss)');
+  if (t.instrument === 'NQ') html += field('P&amp;L (ES-eq)', (esPts(t) >= 0 ? '+' : '') + esPts(t).toFixed(2) + ' pts');
+  html += field('R Multiple', m.valid ? _fmtR(m.r) : '—', m.valid ? (m.r >= 0 ? 'var(--green-profit)' : 'var(--red-loss)') : undefined);
+  html += field('Outcome', ocLabel, ocColor);
+  html += field('Phase', t.phase || '—');
+  html += field('Regime', t.regime || '—');
+  html += field('Execution Grade', t.grade ? gradeBadge(t.grade) : '—');
+  html += field('RR (vs stop)', t.rr ? t.rr.toFixed(2) : '—');
+  html += field('MFE', isFinite(t.mfe) ? t.mfe + ' pts' + (m.valid && m.mfeR != null ? ' (' + _fmtR(m.mfeR) + ')' : '') : '—', 'var(--accent-dark)');
+  html += field('MAE', isFinite(t.mae) ? t.mae + ' pts' + (m.valid && m.maeR != null ? ' (' + _fmtR(m.maeR) + ')' : '') : '—', '#b8860b');
+  const pairLbl={Confirmed:'Confirmed',Above50:'Above 50',Below50:'Below 50'};
+  html += field('Session', t.session || '—');
+  html += field('Leader', t.leader || '—');
+  html += field('Pair confirm', t.pairState ? (pairLbl[t.pairState]||t.pairState) : '—');
+  html += field('Conviction', t.conviction || '—');
+  html += field('Entry vs trigger', t.entryVsTrigger || '—');
+  html += field('Exit reason', t.exitReason || '—');
+  html += field('Planned target', isFinite(t.plannedTarget) ? t.plannedTarget + ' pts' : '—');
+  html += field('Setup', '<span style="font-size:12px;">' + setupLabel + '</span>');
+  html += '</div>';
+
+  if (t.comment) {
+    html += `<div style="margin-top:16px;">
+      <div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;">Comment</div>
+      <div style="font-size:13px;line-height:1.6;color:var(--text-primary);background:var(--accent-subtle);padding:12px 14px;border-radius:var(--radius-sm);white-space:pre-wrap;">${t.comment.replace(/</g,'&lt;')}</div>
+    </div>`;
+  }
+
+  if (t.images && t.images.length) {
+    html += `<div style="margin-top:16px;">
+      <div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">Chart Screenshots</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;">
+        ${t.images.map((src, i) => `<div onclick="openLightbox(${t.id}, ${i})" style="cursor:zoom-in;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border-light);"><img src="${src}" style="width:100%;display:block;" /></div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('td-title').textContent = 'Trade — ' + t.date;
+  document.getElementById('td-body').innerHTML = html;
+  document.getElementById('td-edit').onclick = () => { closeTradeDetail(); openModal(t.id); };
+  document.getElementById('td-delete').onclick = () => {
+    if (!confirm('Delete this trade?')) return;
+    trades = trades.filter(tr => tr.id !== t.id);
+    saveTrades(); renderTradeLog(); updateDashboard();
+    closeTradeDetail();
+    showToast('Trade deleted');
+  };
+  document.getElementById('trade-detail-modal').classList.add('show');
+}
+
+function closeTradeDetail() {
+  document.getElementById('trade-detail-modal').classList.remove('show');
+  detailTradeId = null;
+}
+
+// ==================== GHOST LOG (SKIPPED SETUPS) ====================
+let ghostTrades = JSON.parse(localStorage.getItem('ghostTrades') || '[]');
+let editingGhostId = null;
+
+function saveGhosts() {
+  try {
+    localStorage.setItem('ghostTrades', JSON.stringify(ghostTrades));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError' || e.code === 22) showToast('Storage full — export a backup first');
+  }
+}
+
+function populateGhostSetupDropdown(extraValue) {
+  const sel = document.getElementById('g-setup');
+  sel.innerHTML = '';
+  SETUPS.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = `${s.id} — ${s.name}`;
+    sel.appendChild(opt);
+  });
+  if (extraValue && ![...sel.options].some(o => o.value === extraValue)) {
+    const opt = document.createElement('option');
+    opt.value = extraValue; opt.textContent = extraValue;
+    sel.appendChild(opt);
+  }
+}
+
+function openGhostModal(editId = null) {
+  editingGhostId = editId || null;
+  const g = editingGhostId ? ghostTrades.find(x => x.id === editingGhostId) : null;
+  populateGhostSetupDropdown(g ? g.setup : null);
+  document.getElementById('ghost-modal-title').textContent = g ? 'Edit Skipped Setup' : 'Log Skipped Setup';
+  document.getElementById('ghost-modal-save').textContent = g ? 'Save Changes' : 'Save';
+  document.getElementById('g-date').value = g ? g.date : new Date().toISOString().split('T')[0];
+  document.getElementById('g-instrument').value = g ? g.instrument : 'ES';
+  if (g) document.getElementById('g-setup').value = g.setup;
+  document.getElementById('g-direction').value = g ? g.direction : 'Long';
+  document.getElementById('g-regime').value = g ? (g.regime || 'Trend') : 'Trend';
+  document.getElementById('g-r').value = g && isFinite(g.wouldR) ? g.wouldR : '';
+  document.getElementById('g-reason').value = g ? (g.reason || '') : '';
+  document.getElementById('g-session').value = g ? (g.session || '') : '';
+  document.getElementById('g-leader').value = g ? (g.leader || '') : '';
+  document.getElementById('g-pairstate').value = g ? (g.pairState || '') : '';
+  document.getElementById('g-conviction').value = g ? (g.conviction || '') : '';
+  document.getElementById('g-plannedtarget').value = g && isFinite(g.plannedTarget) ? g.plannedTarget : '';
+  document.getElementById('g-skipreason').value = g ? (g.skipReason || '') : '';
+  document.getElementById('ghost-modal').classList.add('show');
+}
+
+// Opened from the trade modal when entry gates fail: carry over what we already
+// know so the skip is one click, not a re-entry.
+function openGhostFromGates(c){
+  openGhostModal();
+  document.getElementById('g-date').value = c.date || new Date().toISOString().split('T')[0];
+  document.getElementById('g-instrument').value = c.instrument || 'ES';
+  populateGhostSetupDropdown(c.setup || null);
+  if (c.setup) document.getElementById('g-setup').value = c.setup;
+  document.getElementById('g-direction').value = c.direction || 'Long';
+  document.getElementById('g-regime').value = c.regime || 'Trend';
+  document.getElementById('g-reason').focus();
+}
+
+function closeGhostModal() {
+  document.getElementById('ghost-modal').classList.remove('show');
+  editingGhostId = null;
+}
+
+function saveGhost() {
+  const data = {
+    date: document.getElementById('g-date').value,
+    instrument: document.getElementById('g-instrument').value,
+    setup: document.getElementById('g-setup').value,
+    direction: document.getElementById('g-direction').value,
+    regime: document.getElementById('g-regime').value,
+    wouldR: parseFloat(document.getElementById('g-r').value),
+    reason: document.getElementById('g-reason').value,
+    session: document.getElementById('g-session').value,
+    leader: document.getElementById('g-leader').value,
+    pairState: document.getElementById('g-pairstate').value,
+    conviction: document.getElementById('g-conviction').value,
+    plannedTarget: parseFloat(document.getElementById('g-plannedtarget').value),
+    skipReason: document.getElementById('g-skipreason').value
+  };
+  if (!data.date) { alert('Enter a date'); return; }
+  const wasEditing = !!editingGhostId;
+  if (wasEditing) {
+    const idx = ghostTrades.findIndex(x => x.id === editingGhostId);
+    if (idx !== -1) ghostTrades[idx] = { ...ghostTrades[idx], ...data };
+  } else {
+    ghostTrades.push({ id: Date.now(), ...data });
+  }
+  saveGhosts();
+  closeGhostModal();
+  renderGhostLog();
+  showToast(wasEditing ? 'Skipped setup updated' : 'Skipped setup logged');
+}
+
+function deleteGhost(id) {
+  if (!confirm('Delete this skipped-setup entry?')) return;
+  ghostTrades = ghostTrades.filter(g => g.id !== id);
+  saveGhosts(); renderGhostLog();
+  showToast('Entry deleted');
+}
+
+function renderGhostLog() {
+  const body = document.getElementById('ghost-log-body');
+  const summary = document.getElementById('ghost-summary');
+  if (!body) return;
+  if (!ghostTrades.length) {
+    body.innerHTML = '<tr><td colspan="8" class="empty-log">No skipped setups logged. Every valid trigger you pass on belongs here.</td></tr>';
+    summary.innerHTML = '';
+    return;
+  }
+  const withR = ghostTrades.filter(g => isFinite(g.wouldR));
+  const netR = withR.reduce((s, g) => s + g.wouldR, 0);
+  const missedWinners = withR.filter(g => g.wouldR > 0).length;
+  summary.innerHTML = `<div style="font-size:13px;color:var(--text-secondary);padding:10px 14px;background:var(--accent-subtle);border-left:3px solid ${netR > 0 ? 'var(--red-loss)' : 'var(--accent)'};border-radius:var(--radius-sm);line-height:1.55;">
+    <strong style="font-family:'Space Mono',monospace;color:${netR > 0 ? 'var(--red-loss)' : 'var(--text-primary)'};">${netR >= 0 ? '+' : ''}${netR.toFixed(1)}R</strong>
+    left on the table across ${ghostTrades.length} skipped setup${ghostTrades.length === 1 ? '' : 's'}
+    (${missedWinners} would have won${withR.length < ghostTrades.length ? ', ' + (ghostTrades.length - withR.length) + ' without an R estimate' : ''}).
+    ${netR > 0 ? 'Hesitation has a price — this is it.' : 'The skips have been net-correct so far.'}
+  </div>`;
+  const sorted = [...ghostTrades].sort((a, b) => new Date(b.date) - new Date(a.date));
+  body.innerHTML = sorted.map(g => `<tr class="trade-row" onclick="if(!event.target.closest('button')) openGhostModal(${g.id})">
+    <td style="font-family:'Space Mono',monospace;font-size:12px;white-space:nowrap;">${g.date}</td>
+    <td><span class="instrument-tag">${g.instrument}</span></td>
+    <td style="font-size:12px;">${g.setup}</td>
+    <td><span class="direction-${g.direction.toLowerCase()}">${g.direction}</span></td>
+    <td style="font-size:12px;">${g.regime || '—'}</td>
+    <td style="font-family:'Space Mono',monospace;font-size:12px;color:${isFinite(g.wouldR) ? (g.wouldR > 0 ? 'var(--red-loss)' : 'var(--green-profit)') : 'var(--text-muted)'};">${isFinite(g.wouldR) ? (g.wouldR >= 0 ? '+' : '') + g.wouldR.toFixed(1) + 'R' : '—'}</td>
+    <td style="font-size:12px;max-width:280px;">${(g.reason || '').replace(/</g,'&lt;') || '<span style="color:var(--text-muted);">—</span>'}</td>
+    <td><button class="delete-btn" onclick="deleteGhost(${g.id})">×</button></td>
+  </tr>`).join('');
+}
+
+// ==================== LIGHTBOX ====================
+let lightboxTradeId = null;
+let lightboxIndex = 0;
+
+function openLightbox(tradeId, imgIndex) {
+  const trade = trades.find(t => t.id === tradeId);
+  if (!trade || !trade.images || !trade.images.length) return;
+  lightboxTradeId = tradeId;
+  lightboxIndex = imgIndex;
+  updateLightboxImage();
+  document.getElementById('lightbox').classList.add('show');
+}
+
+function updateLightboxImage() {
+  const trade = trades.find(t => t.id === lightboxTradeId);
+  if (!trade) return;
+  document.getElementById('lightbox-img').src = trade.images[lightboxIndex];
+  document.getElementById('lightbox-counter').textContent = `${lightboxIndex + 1} / ${trade.images.length}`;
+}
+
+function lightboxNav(dir, event) {
+  if (event) event.stopPropagation();
+  const trade = trades.find(t => t.id === lightboxTradeId);
+  if (!trade) return;
+  lightboxIndex = (lightboxIndex + dir + trade.images.length) % trade.images.length;
+  updateLightboxImage();
+}
+
+function closeLightbox(event) {
+  if (event && event.target !== event.currentTarget && !event.target.classList.contains('lightbox-close')) return;
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+document.addEventListener('keydown', function(e) {
+  if (!document.getElementById('lightbox').classList.contains('show')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') lightboxNav(-1);
+  if (e.key === 'ArrowRight') lightboxNav(1);
+});
+
+// ==================== DASHBOARD ====================
+function getOutcome(t) {
+  // Support legacy trades without outcome field
+  if (t.outcome) return t.outcome;
+  if (t.pnl > 0) return 'W';
+  if (t.pnl < 0) return 'L';
+  return 'BE';
+}
+
+function updateDashboard() {
+  const total = trades.length;
+  const wins = trades.filter(t => getOutcome(t) === 'W').length;
+  const losses = trades.filter(t => getOutcome(t) === 'L').length;
+  const bes = trades.filter(t => getOutcome(t) === 'BE').length;
+  const decisive = wins + losses; // trades that count for WR
+  const totalPnl = trades.reduce((s, t) => s + esPts(t), 0);
+  const decisiveTrades = trades.filter(t => getOutcome(t) !== 'BE');
+  const avgRR = decisiveTrades.length > 0 ? decisiveTrades.reduce((s, t) => s + t.rr, 0) / decisiveTrades.length : 0;
+  const best = total > 0 ? Math.max(...trades.map(esPts)) : 0;
+  const worst = total > 0 ? Math.min(...trades.map(esPts)) : 0;
+
+  document.getElementById('stat-total').textContent = total;
+
+  const wrEl = document.getElementById('stat-wr');
+  wrEl.textContent = decisive > 0 ? (wins/decisive*100).toFixed(1)+'%' : '—';
+  wrEl.className = 'stat-value' + (decisive > 0 ? (wins/decisive >= 0.5 ? ' positive' : ' negative') : '');
+
+  document.getElementById('stat-wlb').innerHTML = total > 0
+    ? `<span style="color:var(--green-profit)">${wins}</span> / <span style="color:var(--red-loss)">${losses}</span> / <span style="color:var(--neutral-tag)">${bes}</span>`
+    : '—';
+
+  const pnlEl = document.getElementById('stat-pnl');
+  pnlEl.textContent = (totalPnl >= 0 ? '+' : '') + totalPnl.toFixed(2);
+  pnlEl.className = 'stat-value ' + (totalPnl >= 0 ? 'positive' : 'negative');
+
+  document.getElementById('stat-rr').textContent = decisiveTrades.length > 0 ? avgRR.toFixed(2) : '—';
+  document.getElementById('stat-instruments').textContent = trades.filter(t => t.instrument === 'ES').length + ' / ' + trades.filter(t => t.instrument === 'NQ').length;
+  document.getElementById('stat-best').textContent = total > 0 ? '+' + best.toFixed(2) : '—';
+  document.getElementById('stat-worst').textContent = total > 0 ? worst.toFixed(2) : '—';
+
+  drawEquityCurve();
+}
+
+function drawEquityCurve() {
+  const canvas = document.getElementById('equity-canvas');
+  const empty = document.getElementById('equity-empty');
+  if (trades.length < 1) { canvas.style.display = 'none'; empty.style.display = 'flex'; return; }
+
+  canvas.style.display = 'block'; empty.style.display = 'none';
+  const ctx = canvas.getContext('2d');
+  const container = document.getElementById('equity-container');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = container.clientWidth * dpr;
+  canvas.height = 260 * dpr;
+  ctx.scale(dpr, dpr);
+
+  const w = container.clientWidth, h = 260;
+  const pad = { top: 20, right: 20, bottom: 30, left: 60 };
+  ctx.clearRect(0, 0, w, h);
+
+  const sorted = [...trades].sort((a, b) => new Date(a.date) - new Date(b.date));
+  let cumPnl = [0];
+  sorted.forEach(t => cumPnl.push(cumPnl[cumPnl.length - 1] + esPts(t)));
+
+  const maxY = Math.max(...cumPnl, 0), minY = Math.min(...cumPnl, 0);
+  const rangeY = maxY - minY || 1;
+  const plotW = w - pad.left - pad.right, plotH = h - pad.top - pad.bottom;
+
+  function x(i) { return pad.left + (i / (cumPnl.length - 1)) * plotW; }
+  function y(v) { return pad.top + (1 - (v - minY) / rangeY) * plotH; }
+
+  // Grid
+  ctx.strokeStyle = '#e5e9e2'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const val = minY + (rangeY / 5) * i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y(val)); ctx.lineTo(w - pad.right, y(val)); ctx.stroke();
+    ctx.fillStyle = '#8a9485'; ctx.font = '11px "Space Mono", monospace'; ctx.textAlign = 'right';
+    ctx.fillText(val.toFixed(1), pad.left - 8, y(val) + 4);
+  }
+
+  // Zero line
+  if (minY < 0 && maxY > 0) {
+    ctx.strokeStyle = '#b0b8ad'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.left, y(0)); ctx.lineTo(w - pad.right, y(0)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Fill
+  const lastVal = cumPnl[cumPnl.length - 1];
+  ctx.beginPath(); ctx.moveTo(x(0), y(0));
+  for (let i = 0; i < cumPnl.length; i++) ctx.lineTo(x(i), y(cumPnl[i]));
+  ctx.lineTo(x(cumPnl.length - 1), y(0)); ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad.top, 0, h - pad.bottom);
+  if (lastVal >= 0) { grad.addColorStop(0, 'rgba(107,143,113,0.25)'); grad.addColorStop(1, 'rgba(107,143,113,0.02)'); }
+  else { grad.addColorStop(0, 'rgba(184,84,80,0.02)'); grad.addColorStop(1, 'rgba(184,84,80,0.25)'); }
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  for (let i = 0; i < cumPnl.length; i++) { i === 0 ? ctx.moveTo(x(i), y(cumPnl[i])) : ctx.lineTo(x(i), y(cumPnl[i])); }
+  ctx.strokeStyle = lastVal >= 0 ? '#6b8f71' : '#b85450'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+
+  // Dots
+  for (let i = 1; i < cumPnl.length; i++) {
+    const oc = getOutcome(sorted[i-1]);
+    ctx.beginPath(); ctx.arc(x(i), y(cumPnl[i]), 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = oc === 'BE' ? '#7a8a95' : oc === 'W' ? '#4a8c5c' : '#b85450'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+}
+
+// ==================== ANALYTICS (MFE / MAE / REGIME) ====================
+function _median(a){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y); const m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+function _pctile(a,p){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y); const i=Math.min(s.length-1, Math.floor(p/100*s.length)); return s[i]; }
+function _mean(a){ return a.length ? a.reduce((x,y)=>x+y,0)/a.length : null; }
+function _fmtR(v){ return (v==null||!isFinite(v)) ? '—' : v.toFixed(2)+'R'; }
+
+// ES-equivalent points. NQ travels ~5x the points ES does on the same move,
+// so any CROSS-INSTRUMENT points total must weight NQ down by 5 to be apples-to-
+// apples (20 ES pts ≈ 100 NQ pts). R-multiples are already instrument-invariant
+// (pnl and stop are both in the traded instrument's points) and are left as-is.
+const NQ_ES_FACTOR = 5;
+function esPts(t){ return (t && t.instrument === 'NQ') ? (t.pnl || 0) / NQ_ES_FACTOR : (t.pnl || 0); }
+
+// Derive R-based metrics for one trade. stopDist (pts) is the 1R unit;
+// mfe/mae are point distances from entry (favorable / adverse).
+function tradeR(t){
+  const sd = t.stopDist;
+  if(!(sd>0)) return { valid:false };
+  return {
+    valid:true,
+    r: t.pnl / sd,
+    mfeR: isFinite(t.mfe) ? t.mfe / sd : null,
+    maeR: isFinite(t.mae) ? t.mae / sd : null,
+    oc: getOutcome(t)
+  };
+}
+
+function _aTable(rows, cols){
+  let h = '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr>';
+  h += cols.map((c,i)=>`<th style="text-align:${i===0?'left':'right'};padding:8px 12px;font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border-light);">${c.h}</th>`).join('');
+  h += '</tr></thead><tbody>';
+  rows.forEach(r=>{
+    h += '<tr>' + cols.map((c,i)=>{
+      const val = c.f(r);
+      const col = c.color ? c.color(r) : (i===0?'var(--text-primary)':'var(--text-secondary)');
+      const fam = i===0 ? "'DM Sans',sans-serif" : "'Space Mono',monospace";
+      const fw  = i===0 ? '600' : '500';
+      return `<td style="text-align:${i===0?'left':'right'};padding:11px 12px;border-bottom:1px solid var(--border-light);font-family:${fam};font-weight:${fw};color:${col};">${val}</td>`;
+    }).join('') + '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+function _note(txt){
+  return `<div style="font-size:12px;color:var(--text-secondary);margin-top:14px;padding:10px 14px;background:var(--accent-subtle);border-left:3px solid var(--accent);border-radius:var(--radius-sm);line-height:1.55;">${txt}</div>`;
+}
+
+// ==================== EXPLORER — faceted slicer ====================
+let explorerFilters = {};
+
+const EX_DIMS = [
+  { key:'instrument', label:'Instrument', get:t=>t.instrument, values:['ES','NQ'] },
+  { key:'direction', label:'Direction', get:t=>t.direction, values:['Long','Short'] },
+  { key:'phase', label:'HTF bias', get:t=>t.phase, values:['Bullish','Bearish','Neutral'] },
+  { key:'regime', label:'Regime', get:t=>t.regime, values:['Trend','Chop','Unclear'] },
+  { key:'session', label:'Session', get:t=>t.session, values:['NY Open','Silver Bullet AM','Late AM','Lunch','NY PM','Silver Bullet PM','Power Hour'] },
+  { key:'leader', label:'Leader (cleaner cross)', get:t=>t.leader, values:['SPY','QQQ'] },
+  { key:'pairState', label:'Pair confirmation', get:t=>t.pairState, values:['Confirmed','Above50','Below50'], vlabel:{Confirmed:'Confirmed',Above50:'Above 50',Below50:'Below 50'} },
+  { key:'conviction', label:'Conviction', get:t=>t.conviction, values:['A+','B','C'] },
+  { key:'entryVsTrigger', label:'Entry vs trigger', get:t=>t.entryVsTrigger, values:['On-trigger','Late','Anticipated'] },
+  { key:'exitReason', label:'Exit reason', get:t=>t.exitReason, values:['Target hit','Trailed out','Stopped','Time/EOD','Early profit','Fear/bail','Better signal'] },
+  { key:'grade', label:'Execution grade', get:t=>t.grade, values:['A','B','C'] },
+  { key:'outcome', label:'Outcome', get:t=>getOutcome(t), values:['W','L','BE'], vlabel:{W:'Win',L:'Loss',BE:'BE'} },
+  { key:'system', label:'Setup system', get:t=>{const s=SETUPS.find(x=>x.id===t.setup);return s?s.system:null;}, values:['sma','fib','confluence','open'], vlabel:{sma:'SMA cross',fib:'Fib',confluence:'Confluence',open:'Discretionary'} },
+  { key:'setupTier', label:'Setup tier (gates)', get:t=>t.setupTier, values:['S','Valid','Violation'], vlabel:{S:'S — structural match',Valid:'Valid — gates clear',Violation:'Gate violation'} },
+  { key:'htfTrend', label:'HTF trend at entry', get:t=> t.htfTrend===true?'Yes':(t.htfTrend===false?'No':null), values:['Yes','No'] },
+  { key:'setup', label:'Setup', get:t=>t.setup, values:null }
+];
+
+function exDimValues(d){
+  if(d.values) return d.values;
+  const used=[...new Set(trades.map(d.get).filter(Boolean))];
+  return used.sort();
+}
+function exVlabel(d,v){ return (d.vlabel && d.vlabel[v]) || v; }
+
+function exPass(t, exceptKey){
+  return EX_DIMS.every(d=>{
+    if(d.key===exceptKey) return true;
+    const sel = explorerFilters[d.key];
+    if(!sel || !sel.length) return true;
+    const v = d.get(t);
+    return v!=null && v!=='' && sel.indexOf(v)>=0;
+  });
+}
+function exToggle(key,val){
+  const arr = explorerFilters[key] || (explorerFilters[key]=[]);
+  const i = arr.indexOf(val);
+  if(i>=0) arr.splice(i,1); else arr.push(val);
+  if(!arr.length) delete explorerFilters[key];
+  renderExplorer();
+}
+function exClear(){ explorerFilters={}; renderExplorer(); }
+
+function exStats(rows){
+  const wins=rows.filter(t=>getOutcome(t)==='W').length;
+  const losses=rows.filter(t=>getOutcome(t)==='L').length;
+  const bes=rows.filter(t=>getOutcome(t)==='BE').length;
+  const ms=rows.map(tradeR).filter(m=>m.valid);
+  const Rs=ms.map(m=>m.r);
+  const mfes=ms.map(m=>m.mfeR).filter(x=>x!=null);
+  const winHeat=ms.filter(m=>m.oc==='W').map(m=>m.maeR).filter(x=>x!=null);
+  return {
+    n:rows.length, wins, losses, bes,
+    wr:(wins+losses)? wins/(wins+losses)*100 : null,
+    exp:_mean(Rs), medMFE:_median(mfes), p75MFE:_pctile(mfes,75), nMFE:mfes.length,
+    medHeat:_median(winHeat), nHeat:winHeat.length,
+    netPnl:rows.reduce((s,t)=>s+esPts(t),0),
+    avgRR: rows.length? rows.reduce((s,t)=>s+(t.rr||0),0)/rows.length : 0
+  };
+}
+
+function renderExplorer(){
+  const c=document.getElementById('explorer-container');
+  if(!trades.length){
+    c.innerHTML=`<div class="equity-section"><div class="empty-log">No trades yet. Log a few with the new fields filled in, then come back here to slice them any way you want.</div></div>`;
+    return;
+  }
+  const matched = trades.filter(t=>exPass(t,null));
+  const s = exStats(matched);
+
+  // active filter summary
+  const activeKeys = Object.keys(explorerFilters).filter(k=>explorerFilters[k] && explorerFilters[k].length);
+  let pills='';
+  activeKeys.forEach(k=>{
+    const d=EX_DIMS.find(x=>x.key===k);
+    explorerFilters[k].forEach(v=>{
+      pills+=`<span class="ex-pill">${d.label}: ${exVlabel(d,v)} <button onclick="exToggle('${k}','${String(v).replace(/'/g,"\\'")}')" title="remove">×</button></span>`;
+    });
+  });
+  const summaryLine = activeKeys.length
+    ? `Showing trades where ${activeKeys.map(k=>{const d=EX_DIMS.find(x=>x.key===k);return explorerFilters[k].map(v=>`<strong>${d.label} = ${exVlabel(d,v)}</strong>`).join(' or ');}).join(' &nbsp;<span style="color:var(--text-muted)">AND</span>&nbsp; ')}`
+    : 'Click any condition below to start slicing. Stack conditions across groups — they combine with AND.';
+
+  const wrColor = s.wr==null ? 'var(--text-secondary)' : (s.wr>=50?'var(--green-profit)':'var(--red-loss)');
+  const expColor = s.exp==null ? 'var(--text-secondary)' : (s.exp>0?'var(--green-profit)':'var(--red-loss)');
+
+  let html = `<div class="equity-section">
+    <div class="section-header"><div>
+      <div class="section-title">Explorer</div>
+      <div class="section-subtitle">${summaryLine}</div>
+    </div>${activeKeys.length?`<button class="btn-cancel" onclick="exClear()" style="height:fit-content;">Clear all</button>`:''}</div>
+    ${pills?`<div style="margin:4px 0 18px;">${pills}</div>`:''}
+    <div class="stats-bar" style="margin-bottom:8px;">
+      <div class="stat-card"><div class="stat-label">Trades in slice</div><div class="stat-value">${s.n}<span style="font-size:13px;color:var(--text-muted);font-weight:400;"> / ${trades.length}</span></div></div>
+      <div class="stat-card"><div class="stat-label">Win rate (excl. BE)</div><div class="stat-value" style="color:${wrColor};">${s.wr==null?'—':s.wr.toFixed(0)+'%'}</div></div>
+      <div class="stat-card"><div class="stat-label">W / L / BE</div><div class="stat-value" style="font-size:16px;">${s.wins} / ${s.losses} / ${s.bes}</div></div>
+      <div class="stat-card"><div class="stat-label">Expectancy</div><div class="stat-value" style="color:${expColor};">${_fmtR(s.exp)}</div></div>
+      <div class="stat-card"><div class="stat-label">Median MFE</div><div class="stat-value" style="color:var(--accent-dark);">${s.nMFE?_fmtR(s.medMFE):'—'}</div></div>
+      <div class="stat-card"><div class="stat-label">75th pct MFE</div><div class="stat-value">${s.nMFE?_fmtR(s.p75MFE):'—'}</div></div>
+      <div class="stat-card"><div class="stat-label">Median heat (winners)</div><div class="stat-value" style="color:#b8860b;">${s.nHeat?_fmtR(s.medHeat):'—'}</div></div>
+      <div class="stat-card"><div class="stat-label">Net P&amp;L (ES-eq)</div><div class="stat-value" style="color:${s.netPnl>=0?'var(--green-profit)':'var(--red-loss)'};">${s.netPnl>=0?'+':''}${s.netPnl.toFixed(1)}</div></div>
+    </div>`;
+  if(s.n && s.n<10){
+    html += `<div style="background:#fdf6e3;border:1px solid #e3c878;color:#8a6d1f;padding:8px 14px;border-radius:var(--radius);font-size:12.5px;margin-bottom:8px;">${s.n} trade${s.n>1?'s':''} in this slice — treat the numbers as directional until the count climbs.</div>`;
+  }
+  html += `</div>`;
+
+  // facet groups
+  html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">Conditions</div><div class="section-subtitle">Counts update as you filter — they show how many land in each bucket given your current slice</div></div></div>`;
+  EX_DIMS.forEach(d=>{
+    const vals = exDimValues(d);
+    if(!vals.length) return;
+    const base = trades.filter(t=>exPass(t,d.key));
+    html += `<div class="facet-group"><div class="facet-group-label">${d.label}</div>`;
+    vals.forEach(v=>{
+      const cnt = base.filter(t=>d.get(t)===v).length;
+      const active = (explorerFilters[d.key]||[]).indexOf(v)>=0;
+      const cls = 'facet-chip'+(active?' active':'')+(cnt===0&&!active?' empty':'');
+      const lbl = d.key==='setup' ? v : exVlabel(d,v);
+      html += `<button class="${cls}" onclick="exToggle('${d.key}','${String(v).replace(/'/g,"\\'")}')">${lbl}<span class="facet-count">${cnt}</span></button>`;
+    });
+    html += `</div>`;
+  });
+  html += `</div>`;
+
+  // matched trades table
+  html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">Matching trades</div><div class="section-subtitle">${s.n} trade${s.n===1?'':'s'} — click any row to open it</div></div></div>`;
+  if(!s.n){
+    html += `<div class="empty-log">No trades match this combination. Loosen a condition.</div>`;
+  } else {
+    const sorted=[...matched].sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+    let rows='';
+    sorted.slice(0,150).forEach(t=>{
+      const oc=getOutcome(t); const m=tradeR(t);
+      const ocColor=oc==='W'?'var(--green-profit)':oc==='L'?'var(--red-loss)':'var(--text-secondary)';
+      rows+=`<tr style="cursor:pointer;" onclick="openTradeDetail(${t.id})">
+        <td style="padding:9px 12px;border-bottom:1px solid var(--border-light);font-family:'Space Mono',monospace;font-size:12px;">${t.date||'—'}</td>
+        <td style="padding:9px 12px;border-bottom:1px solid var(--border-light);font-size:12px;">${t.setup||'—'}</td>
+        <td style="padding:9px 12px;border-bottom:1px solid var(--border-light);font-size:12px;color:${t.direction==='Long'?'var(--green-profit)':'var(--red-loss)'};">${t.direction||'—'}</td>
+        <td style="padding:9px 12px;border-bottom:1px solid var(--border-light);font-size:12px;color:var(--text-muted);">${t.regime||'—'}</td>
+        <td style="padding:9px 12px;border-bottom:1px solid var(--border-light);font-size:12px;color:var(--text-muted);">${t.pairState?exVlabel(EX_DIMS.find(x=>x.key==='pairState'),t.pairState):'—'}</td>
+        <td style="text-align:right;padding:9px 12px;border-bottom:1px solid var(--border-light);font-family:'Space Mono',monospace;font-size:12px;color:${m.valid?(m.r>=0?'var(--green-profit)':'var(--red-loss)'):'var(--text-muted)'};">${m.valid?_fmtR(m.r):'—'}</td>
+        <td style="text-align:right;padding:9px 12px;border-bottom:1px solid var(--border-light);font-size:12px;font-weight:600;color:${ocColor};">${oc}</td>
+      </tr>`;
+    });
+    html += `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;">
+      <thead><tr>${['Date','Setup','Dir','Regime','Pair','R','Out'].map((h,i)=>`<th style="text-align:${i>=5?'right':'left'};padding:8px 12px;font-size:10.5px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border-light);">${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows}</tbody></table>${sorted.length>150?`<div style="padding:10px;font-size:12px;color:var(--text-muted);">Showing first 150 of ${sorted.length}.</div>`:''}</div>`;
+  }
+  html += `</div>`;
+
+  c.innerHTML = html;
+}
+
+function renderAnalytics(){
+  const c = document.getElementById('analytics-container');
+  const valid = trades.filter(t => tradeR(t).valid);
+
+  if(!valid.length){
+    c.innerHTML = `<div class="equity-section"><div class="empty-log">No analyzable trades yet. Log trades with a stop distance, and fill in MFE / MAE, and this tab will tell you where to set targets and stops.</div></div>`;
+    return;
+  }
+
+  const groupBy = (fn) => { const g={}; valid.forEach(t=>{ const k=fn(t)||'Untagged'; (g[k]=g[k]||[]).push(t); }); return g; };
+
+  const summarize = (rows) => {
+    const ms = rows.map(tradeR);
+    const Rs = ms.map(m=>m.r);
+    const mfes = ms.map(m=>m.mfeR).filter(x=>x!=null);
+    const winHeat = ms.filter(m=>m.oc==='W').map(m=>m.maeR).filter(x=>x!=null);
+    const w = ms.filter(m=>m.oc==='W').length;
+    const l = ms.filter(m=>m.oc==='L').length;
+    return {
+      n: rows.length, w, l,
+      winRate: (w+l) ? w/(w+l)*100 : null,
+      exp: _mean(Rs),
+      medMFE: _median(mfes), p75MFE: _pctile(mfes,75), nMFE: mfes.length,
+      medHeat: _median(winHeat), maxHeat: winHeat.length ? Math.max(...winHeat) : null, nHeat: winHeat.length
+    };
+  };
+
+  const rg = groupBy(t=>t.regime);
+  const regimeRows = ['Trend','Chop','Unclear','Untagged'].filter(k=>rg[k]).map(k=>({name:k, ...summarize(rg[k])}));
+
+  const sg = groupBy(t=>t.setup);
+  const setupRows = Object.keys(sg).map(k=>({name:k, ...summarize(sg[k])})).sort((a,b)=>b.n-a.n);
+
+  const expColor = (r)=> r.exp==null ? 'var(--text-secondary)' : (r.exp>0 ? 'var(--green-profit)' : 'var(--red-loss)');
+  const pctTxt   = (r)=> r.winRate==null ? '—' : r.winRate.toFixed(0)+'%';
+
+  let html = '';
+
+  if(valid.length < 20){
+    html += `<div style="background:#fdf6e3;border:1px solid #e3c878;color:#8a6d1f;padding:10px 16px;border-radius:var(--radius);margin-bottom:24px;font-size:13px;">Sample = ${valid.length} analyzable trade${valid.length>1?'s':''}. Treat everything below as directional until you have ~20–30 per bucket — small samples lie.</div>`;
+  }
+
+  // Panel 1 — where to set the target (MFE-R by regime)
+  html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">Where to set the target</div><div class="section-subtitle">MFE in R by regime — the move that was actually available</div></div></div>`;
+  html += _aTable(regimeRows, [
+    {h:'Regime', f:r=>r.name},
+    {h:'n', f:r=>r.n},
+    {h:'Win%', f:r=>pctTxt(r)},
+    {h:'Expectancy', f:r=>_fmtR(r.exp), color:expColor},
+    {h:'Median MFE', f:r=> r.nMFE ? _fmtR(r.medMFE) : '—', color:()=>'var(--accent-dark)'},
+    {h:'75th pct', f:r=> r.nMFE ? _fmtR(r.p75MFE) : '—'}
+  ]);
+  html += _note('If trend-regime median MFE sits well above your scalp target, the runner tranche is where the edge is — scale the target to this, not a flat 100p. A “—” in the MFE columns means those trades still need the field filled in.');
+  html += `</div>`;
+
+  // Panel 2 — how tight the stop (MAE-R on winners)
+  html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">How tight the stop can be</div><div class="section-subtitle">MAE in R on winners only — the heat good trades had to survive</div></div></div>`;
+  html += _aTable(regimeRows, [
+    {h:'Regime', f:r=>r.name},
+    {h:'Winners', f:r=> r.nHeat || '—'},
+    {h:'Median heat', f:r=> r.nHeat ? _fmtR(r.medHeat) : '—', color:()=>'#b8860b'},
+    {h:'Max heat', f:r=> r.nHeat ? _fmtR(r.maxHeat) : '—', color:()=>'var(--red-loss)'}
+  ]);
+  html += _note('A stop tighter than the median heat on winners is cutting trades that go on to work. Set it past that level; if the resulting risk is too big, size down — don\'t pull the stop in.');
+  html += `</div>`;
+
+  // Panel 3 — edge by setup
+  html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">Edge by setup</div><div class="section-subtitle">Is the pullback entry actually beating the immediate cross?</div></div></div>`;
+  html += _aTable(setupRows, [
+    {h:'Setup', f:r=>r.name},
+    {h:'n', f:r=>r.n},
+    {h:'Win%', f:r=>pctTxt(r)},
+    {h:'Expectancy', f:r=>_fmtR(r.exp), color:expColor},
+    {h:'Median MFE', f:r=> r.nMFE ? _fmtR(r.medMFE) : '—'}
+  ]);
+  html += `</div>`;
+
+  // Panel 3b — pair confirmation (the QQQ edge) vs how far it runs
+  const ps = groupBy(t=>t.pairState);
+  const psOrder=['Confirmed','Above50','Below50','Untagged'];
+  const psLabel={Confirmed:'Confirmed — laggard crossed',Above50:'Above 50 — laggard reclaimed',Below50:'Below 50 — your wait line',Untagged:'Untagged'};
+  const psRows = psOrder.filter(k=>ps[k]).map(k=>({name:psLabel[k], ...summarize(ps[k])}));
+  if(psRows.length){
+    html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">Pair confirmation → how far it runs</div><div class="section-subtitle">Does the laggard crossing (your QQQ rule) actually predict bigger moves?</div></div></div>`;
+    html += _aTable(psRows, [
+      {h:'Pair state', f:r=>r.name},
+      {h:'n', f:r=>r.n},
+      {h:'Win%', f:r=>pctTxt(r)},
+      {h:'Expectancy', f:r=>_fmtR(r.exp), color:expColor},
+      {h:'Median MFE', f:r=> r.nMFE ? _fmtR(r.medMFE) : '—', color:()=>'var(--accent-dark)'},
+      {h:'75th pct', f:r=> r.nMFE ? _fmtR(r.p75MFE) : '—'}
+    ]);
+    html += _note('If Confirmed shows higher median MFE than Above 50, that is your TP rule writing itself: trail the runner on Confirmed, take the fixed scalp on Above 50. If the gap is small, the laggard gate is costing you entries without adding edge.');
+    html += `</div>`;
+  }
+
+  // Panel 3c — by session
+  const sess = groupBy(t=>t.session);
+  const sessRows = Object.keys(sess).filter(k=>k!=='Untagged'||sess[k].length).map(k=>({name:k, ...summarize(sess[k])})).sort((a,b)=>b.n-a.n);
+  if(sessRows.length){
+    html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">By session</div><div class="section-subtitle">When the move is actually available — feeds target sizing</div></div></div>`;
+    html += _aTable(sessRows, [
+      {h:'Session', f:r=>r.name},
+      {h:'n', f:r=>r.n},
+      {h:'Win%', f:r=>pctTxt(r)},
+      {h:'Expectancy', f:r=>_fmtR(r.exp), color:expColor},
+      {h:'Median MFE', f:r=> r.nMFE ? _fmtR(r.medMFE) : '—'}
+    ]);
+    html += `</div>`;
+  }
+
+  // Panel 4 — execution quality (process vs outcome)
+  const gradeLabels = { A: 'A — Mechanical', B: 'B — Minor deviation', C: 'C — Hesitated / improvised', Ungraded: 'Ungraded' };
+  const gg = groupBy(t => t.grade || 'Ungraded');
+  const gradeRows = ['A','B','C','Ungraded'].filter(k => gg[k]).map(k => ({ name: gradeLabels[k], ...summarize(gg[k]) }));
+  const gradedCount = (gg.A?.length || 0) + (gg.B?.length || 0) + (gg.C?.length || 0);
+  if (gradedCount > 0) {
+    html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">Execution quality</div><div class="section-subtitle">Grade the process, not the result — does following the trigger pay?</div></div></div>`;
+    html += _aTable(gradeRows, [
+      {h:'Grade', f:r=>r.name},
+      {h:'n', f:r=>r.n},
+      {h:'Win%', f:r=>pctTxt(r)},
+      {h:'Expectancy', f:r=>_fmtR(r.exp), color:expColor}
+    ]);
+    html += _note('If A-grade expectancy beats B/C, the data is telling you the mechanical trigger works and the deviations are the leak — exactly the hesitation pattern this field exists to expose. A losing A-grade trade was still a good trade.');
+    html += `</div>`;
+  }
+
+  // Panel 5 — cost of hesitation (ghost log)
+  if (ghostTrades.length) {
+    const withR = ghostTrades.filter(g => isFinite(g.wouldR));
+    const netR = withR.reduce((s, g) => s + g.wouldR, 0);
+    const avgR = withR.length ? netR / withR.length : null;
+    const realizedExp = _mean(valid.map(t => tradeR(t).r));
+    html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">Cost of hesitation</div><div class="section-subtitle">What the skipped setups in the ghost log would have done</div></div></div>`;
+    html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;">`;
+    const card = (label, value, color) => `<div style="background:var(--bg-primary);border:1px solid var(--border-light);border-radius:var(--radius);padding:16px;"><div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;">${label}</div><div style="font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:${color || 'var(--text-primary)'};">${value}</div></div>`;
+    html += card('Setups skipped', ghostTrades.length);
+    html += card('Net R missed', withR.length ? (netR >= 0 ? '+' : '') + netR.toFixed(1) + 'R' : '—', netR > 0 ? 'var(--red-loss)' : 'var(--green-profit)');
+    html += card('Avg per skip', avgR != null ? (avgR >= 0 ? '+' : '') + avgR.toFixed(2) + 'R' : '—');
+    html += card('Realized expectancy', realizedExp != null ? _fmtR(realizedExp) : '—', 'var(--accent-dark)');
+    html += `</div>`;
+    if (avgR != null && realizedExp != null && avgR > realizedExp) {
+      html += _note('The average skipped setup would have made more than your average taken trade. The filter in your head is rejecting the wrong trades — trust the trigger.');
+    } else if (withR.length) {
+      html += _note('Skips are currently not costing more than your realized edge — but keep logging them; the value of this table is in the trend.');
+    }
+    html += `</div>`;
+  }
+
+  // Panel 6 — R distribution histogram
+  const allR = valid.map(t => tradeR(t).r);
+  if (allR.length >= 3) {
+    const binW = 0.5, lo = -3, hi = 5;
+    const nBins = Math.round((hi - lo) / binW);
+    const bins = new Array(nBins).fill(0);
+    allR.forEach(r => {
+      const clamped = Math.min(Math.max(r, lo), hi - 0.001);
+      bins[Math.floor((clamped - lo) / binW)]++;
+    });
+    const maxN = Math.max(...bins);
+    html += `<div class="equity-section"><div class="section-header"><div><div class="section-title">R distribution</div><div class="section-subtitle">Shape of outcomes in R — where scalp vs runner decisions get validated</div></div></div>`;
+    html += `<div class="rh-wrap">`;
+    bins.forEach((n, i) => {
+      const from = lo + i * binW;
+      const color = from < -0.001 ? 'var(--red-loss)' : (from < 0.499 ? 'var(--border)' : 'var(--green-profit)');
+      const hPct = maxN ? (n / maxN * 100) : 0;
+      const lbl = (i === 0 ? '≤' : '') + from.toFixed(1) + (i === nBins - 1 ? '+' : '');
+      html += `<div class="rh-col">${n ? `<div class="rh-n">${n}</div>` : ''}<div class="rh-bar" style="height:${Math.max(hPct, n ? 3 : 0)}%;background:${color};"></div><div class="rh-lbl">${lbl}</div></div>`;
+    });
+    html += `</div>`;
+    html += _note(`Mean ${_fmtR(_mean(allR))} · Median ${_fmtR(_median(allR))} · n=${allR.length}. A healthy trend-following premium book is left-clipped (stops capping losses near −1R) with a right tail — if the right tail is missing, targets are cutting the runners.`);
+    html += `</div>`;
+  }
+
+  c.innerHTML = html;
+}
+
+// ==================== EXPORTS ====================
+function openExportModal() { document.getElementById('export-modal').classList.add('show'); }
+function closeExportModal() { document.getElementById('export-modal').classList.remove('show'); }
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportCSV() {
+  if (!trades.length) { alert('No trades to export'); return; }
+  const headers = ['Date','Instrument','Setup','Direction','Entry','Exit','P&L (pts)','RR','Outcome','Grade','Phase','Regime','MFE (pts)','MAE (pts)','Comment'];
+  const rows = trades.map(t => [t.date,t.instrument,t.setup,t.direction,t.entry,t.exit,t.pnl,t.rr,getOutcome(t),(t.grade||''),t.phase,(t.regime||''),(isFinite(t.mfe)?t.mfe:''),(isFinite(t.mae)?t.mae:''),`"${(t.comment||'').replace(/"/g,'""')}"`]);
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  downloadFile(csv, `trades-${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+  closeExportModal();
+  showToast('CSV exported');
+}
+
+function exportJSON() {
+  const data = { exportDate: new Date().toISOString(), version: 3, trades, dayNotes, ghostTrades };
+  downloadFile(JSON.stringify(data, null, 2), `trades-backup-${new Date().toISOString().split('T')[0]}.json`, 'application/json');
+  closeExportModal();
+  showToast('JSON backup exported (trades + journal)');
+}
+
+function exportNotion() {
+  if (!trades.length) { alert('No trades to export'); return; }
+  const sorted = [...trades].sort((a, b) => new Date(b.date) - new Date(a.date));
+  let md = `# Trade Log Export — ${new Date().toLocaleDateString()}\n\n`;
+  md += `| Date | Instrument | Setup | Direction | Entry | Exit | P&L | RR | Outcome | Phase | Comment |\n`;
+  md += `|------|-----------|-------|-----------|-------|------|-----|-----|---------|-------|---------|\n`;
+  sorted.forEach(t => {
+    md += `| ${t.date} | ${t.instrument} | ${t.setup} | ${t.direction} | ${t.entry.toFixed(2)} | ${t.exit.toFixed(2)} | ${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2)} | ${t.rr.toFixed(2)} | ${getOutcome(t)} | ${t.phase} | ${(t.comment||'').replace(/\|/g,'-').replace(/\n/g,' ')} |\n`;
+  });
+
+  const wins = trades.filter(t => getOutcome(t) === 'W').length;
+  const losses = trades.filter(t => getOutcome(t) === 'L').length;
+  const bes = trades.filter(t => getOutcome(t) === 'BE').length;
+  const decisive = wins + losses;
+  const totalPnl = trades.reduce((s, t) => s + esPts(t), 0);
+  md += `\n---\n\n**Summary:** ${trades.length} trades (${wins}W / ${losses}L / ${bes}BE) | WR (excl. BE): ${decisive > 0 ? (wins/decisive*100).toFixed(1) : 0}% | Net P&L (ES-eq): ${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)} pts\n`;
+
+  downloadFile(md, `trades-notion-${new Date().toISOString().split('T')[0]}.md`, 'text/markdown');
+  closeExportModal();
+  showToast('Notion markdown exported — paste into any Notion page');
+}
+
+function exportMonthly() {
+  if (!trades.length) { alert('No trades to export'); return; }
+  const months = {};
+  trades.forEach(t => {
+    const key = t.date.substring(0, 7);
+    if (!months[key]) months[key] = [];
+    months[key].push(t);
+  });
+
+  let md = `# Monthly Trading Summary\nExported: ${new Date().toLocaleDateString()}\n\n`;
+
+  Object.keys(months).sort().reverse().forEach(month => {
+    const mt = months[month];
+    const wins = mt.filter(t => getOutcome(t) === 'W').length;
+    const losses = mt.filter(t => getOutcome(t) === 'L').length;
+    const bes = mt.filter(t => getOutcome(t) === 'BE').length;
+    const decisive = wins + losses;
+    const pnl = mt.reduce((s, t) => s + t.pnl, 0);
+    const decisiveTrades = mt.filter(t => getOutcome(t) !== 'BE');
+    const avgRR = decisiveTrades.length > 0 ? decisiveTrades.reduce((s, t) => s + t.rr, 0) / decisiveTrades.length : 0;
+    const esT = mt.filter(t => t.instrument === 'ES').length;
+    const nqT = mt.filter(t => t.instrument === 'NQ').length;
+    const best = Math.max(...mt.map(t => t.pnl));
+    const worst = Math.min(...mt.map(t => t.pnl));
+
+    const setupCounts = {};
+    mt.forEach(t => { setupCounts[t.setup] = (setupCounts[t.setup] || 0) + 1; });
+    const topSetup = Object.entries(setupCounts).sort((a,b) => b[1] - a[1])[0];
+
+    md += `## ${month}\n`;
+    md += `- **Trades:** ${mt.length} (${wins}W / ${losses}L / ${bes}BE)\n`;
+    md += `- **Win Rate (excl. BE):** ${decisive > 0 ? (wins/decisive*100).toFixed(1) : 0}%\n`;
+    md += `- **Net P&L:** ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} pts\n`;
+    md += `- **Avg RR (excl. BE):** ${avgRR.toFixed(2)}\n`;
+    md += `- **Best/Worst:** +${best.toFixed(2)} / ${worst.toFixed(2)}\n`;
+    md += `- **Instruments:** ES: ${esT} | NQ: ${nqT}\n`;
+    md += `- **Most Used Setup:** ${topSetup[0]} (${topSetup[1]}x)\n\n`;
+  });
+
+  downloadFile(md, `monthly-summary-${new Date().toISOString().split('T')[0]}.md`, 'text/markdown');
+  closeExportModal();
+  showToast('Monthly summary exported');
+}
+
+// ==================== BACKUP / RESTORE ====================
+function quickBackup() {
+  const data = { exportDate: new Date().toISOString(), version: 3, trades, dayNotes, ghostTrades };
+  downloadFile(JSON.stringify(data, null, 2), `trades-backup-${new Date().toISOString().split('T')[0]}.json`, 'application/json');
+  showToast('Backup downloaded (trades + journal) — store it somewhere safe');
+}
+
+function restoreBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.trades || !Array.isArray(data.trades)) { alert('Invalid backup file'); return; }
+      const hasNotes = data.dayNotes && typeof data.dayNotes === 'object';
+      const noteCount = hasNotes ? Object.keys(data.dayNotes).length : 0;
+      const msg = `This will replace your ${trades.length} existing trades with ${data.trades.length} trades from the backup`
+        + (hasNotes ? `, and replace your journal notes with ${noteCount} day(s) from the backup` : '')
+        + `. Continue?`;
+      if ((trades.length > 0 || Object.keys(dayNotes).length > 0) && !confirm(msg)) return;
+      trades = data.trades;
+      saveTrades();
+      if (hasNotes) {
+        // Only overwrite journal if the backup actually carries notes (older v1 backups won't)
+        dayNotes = data.dayNotes;
+        saveDayNotes();
+        if (document.getElementById('page-journal').classList.contains('active')) initJournal();
+      }
+      if (Array.isArray(data.ghostTrades)) {
+        ghostTrades = data.ghostTrades;
+        saveGhosts();
+      }
+      renderTradeLog();
+      renderGhostLog();
+      updateDashboard();
+      showToast(`Restored ${trades.length} trades` + (hasNotes ? ` + ${noteCount} journal day(s)` : '') + ' from backup');
+    } catch (err) {
+      alert('Could not read backup file. Make sure it\'s a valid JSON backup.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ==================== JOURNAL (DAY NOTES) ====================
+let dayNotes = JSON.parse(localStorage.getItem('dayNotes') || '{}');
+let calYear, calMonth, selectedDate;
+let journalSaveTimer = null;
+let journalInitialized = false;
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+function localDateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+function isNoteEmpty(html) {
+  if (!html) return true;
+  if (/<img/i.test(html)) return false;
+  const txt = html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+  return txt.length === 0;
+}
+
+function saveDayNotes() {
+  try {
+    localStorage.setItem('dayNotes', JSON.stringify(dayNotes));
+    return true;
+  } catch (e) {
+    if (e.name === 'QuotaExceededError' || e.code === 22) {
+      showToast('Storage full — export a backup, then trim old notes/images');
+    }
+    return false;
+  }
+}
+
+function initJournal() {
+  const today = new Date();
+  calYear = today.getFullYear();
+  calMonth = today.getMonth();
+  selectedDate = localDateStr(today);
+  renderCalendar();
+  loadNote(selectedDate);
+  if (!journalInitialized) {
+    setupJournalEditor();
+    journalInitialized = true;
+  }
+}
+
+function changeMonth(delta) {
+  saveCurrentNote();
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+function goToToday() {
+  saveCurrentNote();
+  const today = new Date();
+  calYear = today.getFullYear();
+  calMonth = today.getMonth();
+  selectDay(localDateStr(today));
+}
+
+function renderCalendar() {
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-title').textContent = monthNames[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('cal-grid');
+  const todayStr = localDateStr(new Date());
+
+  // JS getDay(): 0=Sun..6=Sat. We want Mon-first.
+  const firstDow = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  let html = '';
+  for (let i = 0; i < firstDow; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = calYear + '-' + pad2(calMonth + 1) + '-' + pad2(d);
+    const classes = ['cal-day'];
+    if (!isNoteEmpty(dayNotes[ds])) classes.push('has-note');
+    if (ds === todayStr) classes.push('today');
+    if (ds === selectedDate) classes.push('selected');
+    html += `<div class="${classes.join(' ')}" onclick="selectDay('${ds}')">${d}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function selectDay(ds) {
+  saveCurrentNote();
+  selectedDate = ds;
+  // Keep calendar on the month of the selected day
+  const parts = ds.split('-');
+  calYear = parseInt(parts[0]); calMonth = parseInt(parts[1]) - 1;
+  renderCalendar();
+  loadNote(ds);
+}
+
+function dayTitle(ds) {
+  const [y, m, d] = ds.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const weekday = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dt.getDay()];
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const todayStr = localDateStr(new Date());
+  const prefix = ds === todayStr ? 'Today · ' : '';
+  return `${prefix}${weekday}, ${monthNames[m - 1]} ${d}, ${y}`;
+}
+
+function loadNote(ds) {
+  const editor = document.getElementById('journal-editor');
+  editor.innerHTML = dayNotes[ds] || '';
+  document.getElementById('journal-day-title').textContent = dayTitle(ds);
+  document.getElementById('journal-save-state').textContent = dayNotes[ds] ? 'Saved' : '';
+  renderJournalDayTrades(ds);
+}
+
+function renderJournalDayTrades(ds) {
+  const box = document.getElementById('journal-day-trades');
+  if (!box) return;
+  const dayTrades = trades.filter(t => t.date === ds);
+  const dayGhosts = ghostTrades.filter(g => g.date === ds);
+  if (!dayTrades.length && !dayGhosts.length) { box.innerHTML = ''; return; }
+
+  let html = `<div class="section-title" style="margin:22px 0 10px;font-size:14px;">Trades this day</div>`;
+
+  html += dayTrades.map(t => {
+    const oc = getOutcome(t);
+    const ocColor = oc === 'W' ? 'var(--green-profit)' : oc === 'L' ? 'var(--red-loss)' : 'var(--text-secondary)';
+    const m = tradeR(t);
+    return `<div class="jdt-card" onclick="openTradeDetail(${t.id})">
+      <span class="instrument-tag">${t.instrument}</span>
+      <span style="font-weight:600;">${t.setup}</span>
+      <span class="direction-${t.direction.toLowerCase()}">${t.direction}</span>
+      <span style="font-family:'Space Mono',monospace;color:${t.pnl >= 0 ? 'var(--green-profit)' : 'var(--red-loss)'};">${t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(2)} pts${m.valid ? ' (' + _fmtR(m.r) + ')' : ''}</span>
+      <span style="font-family:'Space Mono',monospace;font-weight:700;color:${ocColor};">${oc === 'W' ? 'Win' : oc === 'L' ? 'Loss' : 'BE'}</span>
+      ${t.grade ? gradeBadge(t.grade) : ''}
+      ${t.images && t.images.length ? '<span style="color:var(--text-muted);">📷 ' + t.images.length + '</span>' : ''}
+    </div>`;
+  }).join('');
+
+  html += dayGhosts.map(g => `<div class="jdt-card ghost">
+      <span style="color:var(--text-muted);font-weight:600;">SKIPPED</span>
+      <span class="instrument-tag">${g.instrument}</span>
+      <span style="font-weight:600;">${g.setup}</span>
+      <span class="direction-${g.direction.toLowerCase()}">${g.direction}</span>
+      ${isFinite(g.wouldR) ? `<span style="font-family:'Space Mono',monospace;color:${g.wouldR > 0 ? 'var(--red-loss)' : 'var(--green-profit)'};">would-have ${g.wouldR >= 0 ? '+' : ''}${g.wouldR.toFixed(1)}R</span>` : ''}
+      ${g.reason ? `<span style="color:var(--text-secondary);">${g.reason.replace(/</g,'&lt;')}</span>` : ''}
+    </div>`).join('');
+
+  box.innerHTML = html;
+}
+
+function saveCurrentNote() {
+  const editor = document.getElementById('journal-editor');
+  if (!editor || !selectedDate) return;
+  const html = editor.innerHTML;
+  if (isNoteEmpty(html)) {
+    delete dayNotes[selectedDate];
+  } else {
+    dayNotes[selectedDate] = html;
+  }
+  saveDayNotes();
+}
+
+function scheduleJournalSave() {
+  const state = document.getElementById('journal-save-state');
+  state.textContent = 'Saving…';
+  clearTimeout(journalSaveTimer);
+  journalSaveTimer = setTimeout(() => {
+    saveCurrentNote();
+    renderCalendar();
+    const t = new Date();
+    state.textContent = 'Saved ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes());
+  }, 600);
+}
+
+function compressBlobToDataUrl(blob, cb) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 1100, maxH = 1100;
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = h * maxW / w; w = maxW; }
+      if (h > maxH) { w = w * maxH / h; h = maxH; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      cb(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(blob);
+}
+
+function insertImageIntoEditor(dataUrl) {
+  const editor = document.getElementById('journal-editor');
+  editor.focus();
+  const ok = document.execCommand('insertHTML', false, `<img src="${dataUrl}" alt="chart">`);
+  if (!ok) {
+    // Fallback for browsers where execCommand is unavailable
+    const img = document.createElement('img');
+    img.src = dataUrl; img.alt = 'chart';
+    editor.appendChild(img);
+  }
+  scheduleJournalSave();
+}
+
+function handleJournalFileInsert(event) {
+  const files = Array.from(event.target.files);
+  files.forEach(f => { if (f.type.indexOf('image') === 0) compressBlobToDataUrl(f, insertImageIntoEditor); });
+  event.target.value = '';
+}
+
+function clearJournalDay() {
+  if (!confirm('Clear all notes and images for ' + dayTitle(selectedDate) + '?')) return;
+  document.getElementById('journal-editor').innerHTML = '';
+  delete dayNotes[selectedDate];
+  saveDayNotes();
+  renderCalendar();
+  document.getElementById('journal-save-state').textContent = '';
+  showToast('Day cleared');
+}
+
+function setupJournalEditor() {
+  const editor = document.getElementById('journal-editor');
+
+  editor.addEventListener('input', scheduleJournalSave);
+
+  editor.addEventListener('paste', function(e) {
+    const cd = e.clipboardData || window.clipboardData;
+    if (!cd) return;
+    let imageHandled = false;
+    for (let i = 0; i < cd.items.length; i++) {
+      if (cd.items[i].type.indexOf('image') === 0) {
+        const blob = cd.items[i].getAsFile();
+        if (blob) { e.preventDefault(); compressBlobToDataUrl(blob, insertImageIntoEditor); imageHandled = true; }
+      }
+    }
+    if (!imageHandled) {
+      // Paste as plain text to keep notes clean
+      const text = cd.getData('text/plain');
+      if (text) { e.preventDefault(); document.execCommand('insertText', false, text); }
+    }
+  });
+}
+
+// Save the open note if the user closes/reloads the tab
+window.addEventListener('beforeunload', function() {
+  if (document.getElementById('page-journal').classList.contains('active')) saveCurrentNote();
+});
+
+// ==================== INIT ====================
+window.addEventListener('resize', () => { if (trades.length > 0) drawEquityCurve(); });
+renderSetups();
+renderTradeLog();
+renderGhostLog();
+updateDashboard();
+</script>
+</body>
+</html>
